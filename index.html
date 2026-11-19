@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saaf Hawa – Urban Air Quality Assistant</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a2e;--mute:#5d6b70;--line:#e3dfd6;--accent:#1f6f6b;--accent2:#e8f2f1;--band:#f0782d;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Tamil","Noto Sans Telugu",sans-serif}
+a{color:var(--accent)}
+header{padding:18px 20px 0;max-width:1120px;margin:0 auto;display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mute);font-size:13.5px;max-width:700px}
+#lang{width:auto;padding:7px 10px}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 20px 40px;display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
+select,input[type=number],input[type=text],textarea{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;color:inherit}
+textarea{min-height:130px;resize:vertical;font-size:13.5px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:14px;color:var(--ink)}
+.chk input{accent-color:var(--accent);flex:none}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button.pri{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+button:disabled{opacity:.5}
+.hero{border-radius:var(--r);padding:18px 20px;color:#fff;background:var(--band);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero .big{font-size:54px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.hero .lab{font-size:19px;font-weight:650}
+.hero small{opacity:.94;display:block;margin-top:3px}
+.badge{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 9px;font-size:12px;margin-left:6px}
+.tabs{display:flex;gap:6px;margin:14px 0 12px;overflow-x:auto;padding-bottom:2px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel{display:none}.panel.on{display:block}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.blk h3{margin:0 0 6px;font-size:14px}.blk h3 span{font-weight:400;color:var(--mute);font-size:12.5px}
+.item{padding:9px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}
+.item b{font-weight:600}
+.why{display:block;color:var(--mute);font-size:13px;margin-top:2px}.why i{font-style:normal;font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:650;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.t-High{background:#dcf0e3;color:#1b6b3a}.t-Medium{background:#fdf0cf;color:#8a6200}.t-Low{background:#ececec;color:#555}.t-Myth{background:#f9dcdc;color:#9b2323}
+.note{background:var(--accent2);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px}
+.warn{background:#fdf0cf;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 12px}
+.bars{margin:8px 0}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
+.bar .nm{width:120px;flex:none}.bar .tr{flex:1;background:#eee;border-radius:8px;height:20px;overflow:hidden}
+.bar .fl{height:100%;border-radius:8px;transition:width .3s}.bar .v{width:92px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.big2{font-size:26px;font-weight:700;color:var(--accent)}
+.chat{display:flex;flex-direction:column;height:560px}
+.msgs{flex:1;overflow:auto;padding:4px 2px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:14.5px;position:relative}
+.m.u{align-self:flex-end;background:var(--accent);color:#fff}
+.m.a{align-self:flex-start;background:#f1efe9}
+.m ul{margin:4px 0 4px 18px;padding:0}
+.spk{border:0;background:none;cursor:pointer;font-size:14px;padding:0 0 0 6px;opacity:.7}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.send{display:flex;gap:8px}.send input{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.mic{background:#fff;border:1px solid var(--line);border-radius:10px;width:44px;cursor:pointer;font-size:18px}
+.mic.on{background:#d6372c;color:#fff;animation:p 1s infinite}
+@keyframes p{50%{opacity:.6}}
+footer{max-width:1120px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font-size:12.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.res{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.res button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font:inherit;cursor:pointer}
+.res button:hover{background:var(--accent2)}
+.pre{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pre button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.live{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.fc svg{width:100%;height:auto;display:block}
+.room{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.va{display:flex;gap:12px;align-items:center;background:var(--accent2);border-radius:12px;padding:8px 12px;margin:6px 0}
+.orb{width:68px;height:68px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;cursor:pointer;flex:none;box-shadow:0 0 0 0 rgba(31,111,107,.5)}
+.orb.listen{background:#d6372c;animation:pulse 1.2s infinite}
+.orb.think{background:#d99a0b;animation:p 1s infinite}
+.orb.speak{background:#1b6b3a;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,55,44,.45)}100%{box-shadow:0 0 0 16px rgba(214,55,44,0)}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🌫️ Saaf Hawa — Urban Air Quality Assistant</h1>
+    <p data-i="sub"></p>
+  </div>
+  <select id="lang" aria-label="Language"></select>
+</header>
+
+<div class="wrap">
+  <aside>
+   <div class="card" id="profile">
+    <h2 data-i="sit"></h2>
+    <label for="cq" data-i="city"></label>
+    <form class="row" id="cityForm"><input type="text" id="cq" data-ph="city_ph" autocomplete="off" style="flex:3"><button class="pri" style="flex:1" data-i="find"></button></form>
+    <div class="res" id="cres"></div>
+    <div class="pre" id="presets"></div>
+    <div style="margin-top:8px"><button type="button" class="sec" id="locBtn" data-i="loc"></button></div>
+    <div id="cityNow" class="small" style="margin-top:8px"></div>
+    <div class="live" id="liveStatus"></div>
+
+    <label for="aqi"><span data-i="aqi_today"></span> <span id="aqiVal" style="float:right;color:var(--ink);font-weight:600"></span></label>
+    <input type="range" id="aqi" min="0" max="500" step="1">
+    <label class="chk"><input type="checkbox" id="manual"> <span data-i="manual"></span></label>
+
+    <label data-i="who"></label>
+    <label class="chk"><input type="checkbox" id="kids"> <span data-i="kids"></span></label>
+    <label class="chk"><input type="checkbox" id="elderly"> <span data-i="elderly"></span></label>
+    <label class="chk"><input type="checkbox" id="resp"> <span data-i="resp"></span></label>
+    <label class="chk"><input type="checkbox" id="preg"> <span data-i="preg"></span></label>
+
+    <label for="commute" data-i="commute"></label>
+    <select id="commute">
+      <option value="car" data-i="car"></option><option value="carpool" data-i="carpool"></option><option value="two" data-i="two"></option>
+      <option value="bus" data-i="bus"></option><option value="metro" data-i="metro"></option><option value="walk" data-i="walk"></option><option value="wfh" data-i="wfh"></option>
+    </select>
+    <div class="row">
+      <div><label for="km" data-i="km"></label><input type="number" id="km" min="0" max="100"></div>
+      <div><label for="days" data-i="days"></label><input type="number" id="days" min="0" max="7"></div>
+    </div>
+
+    <label for="out"><span data-i="out"></span> <span id="outVal" style="float:right;color:var(--ink);font-weight:600"></span></label>
+    <input type="range" id="out" min="0" max="8" step="0.5">
+
+    <label for="cook" data-i="cook"></label>
+    <select id="cook"><option value="lpg" data-i="lpg"></option><option value="induction" data-i="induction"></option><option value="bio" data-i="bio"></option></select>
+    <label for="heat" data-i="heat"></label>
+    <select id="heat"><option value="layers" data-i="layers"></option><option value="burn" data-i="burn"></option></select>
+    <label for="pur" data-i="pur"></label>
+    <select id="pur"><option value="no" data-i="none"></option><option value="yes" data-i="yesp"></option></select>
+   </div>
+  </aside>
+
+  <main>
+    <div class="hero" id="hero"></div>
+    <nav class="tabs" id="tabs">
+      <button data-t="ask" class="on" data-i="tab_ask"></button>
+      <button data-t="today" data-i="tab_today"></button>
+      <button data-t="indoor" data-i="tab_indoor"></button>
+      <button data-t="swaps" data-i="tab_swaps"></button>
+      <button data-t="whatif" data-i="tab_whatif"></button>
+      <button data-t="community" data-i="tab_comm"></button>
+    </nav>
+    <div id="xlBar" class="note" style="display:none"><button class="sec" id="xlBtn" data-i="xl_btn"></button> <span class="small" id="xlMsg"></span></div>
+
+    <section class="panel" id="p-today"></section>
+    <section class="panel" id="p-indoor"></section>
+    <section class="panel" id="p-swaps"></section>
+    <section class="panel" id="p-whatif"></section>
+    <section class="panel" id="p-community"></section>
+    <section class="panel on" id="p-ask">
+      <div class="card chat">
+        <div class="note" id="aiNote" style="margin-bottom:8px"></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="va"><button type="button" class="orb" id="vaBtn" aria-label="Voice assistant">🎙️</button><div><b data-i="va_title"></b><div class="small" id="vaStat"></div></div></div>
+        <div class="chips" id="chips"></div>
+        <label class="chk" style="margin:0 0 6px"><input type="checkbox" id="readAloud"> <span data-i="aloud"></span></label>
+        <form class="send" id="sendForm"><button type="button" class="mic" id="mic" title="Voice">🎤</button><input id="q" data-ph="ask_ph" autocomplete="off"><button class="pri" id="sendBtn" data-i="ask_btn"></button></form>
+        <div class="small" id="voiceMsg" style="margin-top:4px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer data-i="disc"></footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hasClaude=typeof claude!=="undefined"&&claude&&typeof claude.use==="function";
+
+/* ================= i18n ================= */
+const LANGS={en:["English","en-IN","English"],hi:["हिन्दी","hi-IN","Hindi"],mr:["मराठी","mr-IN","Marathi"],bn:["বাংলা","bn-IN","Bengali"],ta:["தமிழ்","ta-IN","Tamil"],te:["తెలుగు","te-IN","Telugu"]};
+const L_=(en,hi,mr,bn,ta,te)=>({en,hi,mr,bn,ta,te});
+const TR={
+sub:L_("Winter-smog routines, indoor-air hacks and greener swaps for your family and street, with the reason behind every tip.","सर्दियों के स्मॉग के लिए रोज़ की दिनचर्या, घर की हवा साफ़ रखने के उपाय और हरित विकल्प — हर सुझाव के पीछे का कारण सहित।","हिवाळ्यातील स्मॉगसाठी रोजची दिनचर्या, घरातील हवा स्वच्छ ठेवण्याचे उपाय आणि हरित पर्याय — प्रत्येक सल्ल्यामागील कारणासह.","শীতের স্মগের জন্য দৈনন্দিন রুটিন, ঘরের বাতাস পরিষ্কার রাখার উপায় ও সবুজ বিকল্প — প্রতিটি পরামর্শের কারণসহ।","குளிர்கால புகைமூட்டத்துக்கான தினசரி வழக்கங்கள், வீட்டுக் காற்றைத் தூய்மையாக்கும் வழிகள், பசுமை மாற்றுகள் — ஒவ்வொரு ஆலோசனையின் காரணத்துடன்.","శీతాకాల పొగమంచు కోసం రోజువారీ అలవాట్లు, ఇంటి గాలిని శుభ్రంగా ఉంచే చిట్కాలు, పర్యావరణ హిత ప్రత్యామ్నాయాలు — ప్రతి సలహా వెనుక కారణంతో."),
+sit:L_("Your situation","आपकी स्थिति","तुमची परिस्थिती","আপনার অবস্থা","உங்கள் நிலைமை","మీ పరిస్థితి"),
+city:L_("Your city (any city in the world)","आपका शहर (दुनिया का कोई भी शहर)","तुमचे शहर (जगातील कोणतेही)","আপনার শহর (বিশ্বের যেকোনো)","உங்கள் நகரம் (உலகின் எந்த நகரமும்)","మీ నగరం (ప్రపంచంలో ఏదైనా)"),
+city_ph:L_("Type a city, e.g. Jaipur","शहर लिखें, जैसे जयपुर","शहर लिहा, उदा. पुणे","শহর লিখুন, যেমন কলকাতা","நகரம் எழுதுங்கள், எ.கா. சென்னை","నగరం రాయండి, ఉదా. హైదరాబాద్"),
+find:L_("Find","खोजें","शोधा","খুঁজুন","தேடு","వెతుకు"),
+loc:L_("📍 Use my location","📍 मेरी लोकेशन","📍 माझे स्थान","📍 আমার অবস্থান","📍 என் இருப்பிடம்","📍 నా స్థానం"),
+aqi_today:L_("AQI now","अभी का AQI","सध्याचा AQI","এখনকার AQI","இப்போதைய AQI","ప్రస్తుత AQI"),
+manual:L_("Set AQI myself (override live)","AQI खुद डालें (लाइव को बदलें)","AQI स्वतः द्या","AQI নিজে দিন","AQI நானே அமைக்கிறேன்","AQI నేనే ఇస్తాను"),
+who:L_("Who lives with you","आपके साथ कौन रहता है","तुमच्यासोबत कोण राहते","আপনার সঙ্গে কারা থাকেন","உங்களுடன் யார் வசிக்கிறார்கள்","మీతో ఎవరు ఉంటారు"),
+kids:L_("Children under 12","12 साल से कम बच्चे","१२ वर्षांखालील मुले","১২ বছরের কম বয়সী শিশু","12 வயதுக்குக் கீழ் குழந்தைகள்","12 ఏళ్ల లోపు పిల్లలు"),
+elderly:L_("Adults 65+","65+ बुज़ुर्ग","६५+ ज्येष्ठ","৬৫+ প্রবীণ","65+ முதியோர்","65+ వృద్ధులు"),
+resp:L_("Asthma, COPD or heart condition","अस्थमा, COPD या हृदय रोग","दमा, COPD किंवा हृदयविकार","হাঁপানি, COPD বা হৃদরোগ","ஆஸ்துமா, COPD அல்லது இதய நோய்","ఆస్తమా, COPD లేదా గుండె సమస్య"),
+preg:L_("Pregnancy","गर्भावस्था","गर्भावस्था","গর্ভাবস্থা","கர்ப்பம்","గర్భధారణ"),
+commute:L_("Main commute","रोज़ का आना-जाना","रोजचा प्रवास","প্রধান যাতায়াত","முக்கிய பயணம்","ప్రధాన ప్రయాణం"),
+km:L_("One-way km","एक तरफ़ किमी","एकेरी किमी","এক দিকে কিমি","ஒரு வழி கி.மீ","ఒక వైపు కి.మీ"),
+days:L_("Days / week","दिन / सप्ताह","दिवस / आठवडा","দিন / সপ্তাহ","நாட்கள் / வாரம்","రోజులు / వారం"),
+out:L_("Hours outdoors on a normal day","सामान्य दिन में बाहर बिताए घंटे","सामान्य दिवशी बाहेरचे तास","সাধারণ দিনে বাইরে কত ঘণ্টা","சாதாரண நாளில் வெளியில் மணிநேரம்","సాధారణ రోజున బయట గంటలు"),
+cook:L_("Cooking fuel","खाना पकाने का ईंधन","स्वयंपाकाचे इंधन","রান্নার জ্বালানি","சமையல் எரிபொருள்","వంట ఇంధనం"),
+heat:L_("Winter warmth","सर्दी में गर्माहट","हिवाळ्यातील ऊब","শীতে উষ্ণতা","குளிர்கால வெப்பம்","శీతాకాలంలో వెచ్చదనం"),
+pur:L_("Air purifier at home","घर में एयर प्यूरीफायर","घरात एअर प्युरिफायर","বাড়িতে এয়ার পিউরিফায়ার","வீட்டில் காற்று சுத்திகரிப்பான்","ఇంట్లో ఎయిర్ ప్యూరిఫైయర్"),
+car:L_("Car (alone)","कार (अकेले)","कार (एकटे)","গাড়ি (একা)","கார் (தனியாக)","కారు (ఒంటరిగా)"),
+carpool:L_("Shared car","साझा कार","शेअर कार","শেয়ার্ড গাড়ি","பகிர்ந்த கார்","షేర్డ్ కారు"),
+two:L_("Two-wheeler","दोपहिया","दुचाकी","দুই চাকা","இருசக்கர வாகனம்","ద్విచక్ర వాహనం"),
+bus:L_("Bus","बस","बस","বাস","பேருந்து","బస్సు"),
+metro:L_("Metro / train","मेट्रो / ट्रेन","मेट्रो / ट्रेन","মেট্রো / ট্রেন","மெட்ரோ / ரயில்","మెట్రో / రైలు"),
+walk:L_("Walk / cycle","पैदल / साइकिल","चालत / सायकल","হাঁটা / সাইকেল","நடை / மிதிவண்டி","నడక / సైకిల్"),
+wfh:L_("Work from home","घर से काम/पढ़ाई","घरून काम/अभ्यास","বাড়ি থেকে কাজ/পড়া","வீட்டிலிருந்து வேலை","ఇంటి నుండి పని"),
+lpg:L_("LPG / PNG","LPG / PNG","LPG / PNG","LPG / PNG","LPG / PNG","LPG / PNG"),
+induction:L_("Induction / electric","इंडक्शन / बिजली","इंडक्शन / वीज","ইন্ডাকশন / বিদ্যুৎ","இண்டக்‌ஷன் / மின்சாரம்","ఇండక్షన్ / విద్యుత్"),
+bio:L_("Wood, dung or coal chulha","लकड़ी, उपले या कोयले का चूल्हा","लाकूड, शेण किंवा कोळशाची चूल","কাঠ, ঘুঁটে বা কয়লার উনুন","விறகு, சாணம் அல்லது நிலக்கரி அடுப்பு","కట్టెలు, పిడకలు లేదా బొగ్గు పొయ్యి"),
+layers:L_("Layers, blankets, electric heater","गर्म कपड़े, कंबल, इलेक्ट्रिक हीटर","गरम कपडे, ब्लँकेट, इलेक्ट्रिक हीटर","গরম কাপড়, কম্বল, ইলেকট্রিক হিটার","கனமான ஆடை, போர்வை, மின் ஹீட்டர்","వెచ్చని దుస్తులు, దుప్పట్లు, ఎలక్ట్రిక్ హీటర్"),
+burn:L_("Burning wood / waste / coal","लकड़ी / कचरा / कोयला जलाना","लाकूड / कचरा / कोळसा जाळणे","কাঠ / আবর্জনা / কয়লা পোড়ানো","விறகு / குப்பை / நிலக்கரி எரித்தல்","కట్టెలు / చెత్త / బొగ్గు కాల్చడం"),
+none:L_("None","कोई नहीं","नाही","নেই","இல்லை","లేదు"),
+yesp:L_("Yes, HEPA purifier","हाँ, HEPA प्यूरीफायर","होय, HEPA प्युरिफायर","হ্যাঁ, HEPA পিউরিফায়ার","ஆம், HEPA சுத்திகரிப்பான்","అవును, HEPA ప్యూరిఫైయర్"),
+tab_today:L_("Today's plan","आज की योजना","आजचा आराखडा","আজকের পরিকল্পনা","இன்றைய திட்டம்","నేటి ప్రణాళిక"),
+tab_indoor:L_("Indoor air","घर की हवा","घरातील हवा","ঘরের বাতাস","வீட்டுக் காற்று","ఇంటి గాలి"),
+tab_swaps:L_("Greener swaps","हरित विकल्प","हरित पर्याय","সবুজ বিকল্প","பசுமை மாற்றுகள்","హరిత ప్రత్యామ్నాయాలు"),
+tab_whatif:L_("What-if impact","अगर ऐसा करें तो","असे केले तर","এমন করলে কী হবে","இப்படிச் செய்தால்","ఇలా చేస్తే"),
+tab_comm:L_("Community","समुदाय","समाज","সম্প্রদায়","சமூகம்","సమాజం"),
+tab_ask:L_("🎙️ Talk to the air","AI से पूछें","AI ला विचारा","AI-কে জিজ্ঞাসা করুন","AI-யிடம் கேளுங்கள்","AI ని అడగండి"),
+b0:L_("Good","अच्छा","चांगली","ভালো","நல்லது","మంచిది"),
+b1:L_("Satisfactory","संतोषजनक","समाधानकारक","সন্তোষজনক","திருப்திகரம்","సంతృప్తికరం"),
+b2:L_("Moderate","मध्यम","मध्यम","মাঝারি","மிதமான","మధ్యస్థం"),
+b3:L_("Poor","खराब","खराब","খারাপ","மோசம்","చెడ్డది"),
+b4:L_("Very poor","बहुत खराब","अतिशय खराब","অত্যন্ত খারাপ","மிக மோசம்","చాలా చెడ్డది"),
+b5:L_("Severe","गंभीर","गंभीर","গুরুতর","கடுமை","తీవ్రం"),
+h0:L_("Air is clean enough for normal life. Keep the habits below so it stays that way.","हवा सामान्य जीवन के लिए साफ़ है। नीचे की आदतें बनाए रखें।","हवा सामान्य जीवनासाठी स्वच्छ आहे. खालील सवयी ठेवा.","বাতাস স্বাভাবিক জীবনের জন্য পরিষ্কার। নিচের অভ্যাসগুলো বজায় রাখুন।","காற்று சாதாரண வாழ்க்கைக்கு தூய்மையாக உள்ளது. கீழ்க்காணும் பழக்கங்களைத் தொடருங்கள்.","గాలి సాధారణ జీవనానికి శుభ్రంగా ఉంది. కింది అలవాట్లు కొనసాగించండి."),
+h1:L_("Fine for most people. Unusually sensitive family members should watch for symptoms.","ज़्यादातर लोगों के लिए ठीक है। संवेदनशील सदस्य लक्षणों पर नज़र रखें।","बहुतेकांसाठी ठीक आहे. संवेदनशील सदस्यांनी लक्षणांवर लक्ष ठेवावे.","বেশিরভাগ মানুষের জন্য ঠিক আছে। সংবেদনশীল সদস্যরা লক্ষণের দিকে নজর রাখুন।","பெரும்பாலோருக்கு பரவாயில்லை. உணர்திறன் உள்ளவர்கள் அறிகுறிகளைக் கவனியுங்கள்.","చాలామందికి ఫర్వాలేదు. సున్నిత సభ్యులు లక్షణాలను గమనించండి."),
+h2:L_("Sensitive family members should cut back on long or intense outdoor time.","संवेदनशील सदस्य लंबे या कठिन बाहरी काम कम करें।","संवेदनशील सदस्यांनी बाहेरचा दीर्घ किंवा कष्टाचा वेळ कमी करावा.","সংবেদনশীল সদস্যরা বাইরে দীর্ঘ বা কঠোর কাজ কমান।","உணர்திறன் உள்ளவர்கள் வெளியில் நீண்ட/கடினமான செயல்களைக் குறைக்கவும்.","సున్నిత సభ్యులు బయట ఎక్కువ సేపు లేదా శ్రమతో కూడిన పనులు తగ్గించండి."),
+h3:L_("Cut outdoor time, mask up outside, and run clean-air measures at home.","बाहर का समय घटाएँ, बाहर मास्क पहनें और घर में हवा साफ़ रखें।","बाहेरचा वेळ कमी करा, बाहेर मास्क घाला आणि घरात हवा स्वच्छ ठेवा.","বাইরে সময় কমান, মাস্ক পরুন এবং ঘরে বাতাস পরিষ্কার রাখুন।","வெளியில் நேரத்தைக் குறைத்து, முகக்கவசம் அணிந்து, வீட்டில் காற்றைத் தூய்மையாக்குங்கள்.","బయట సమయం తగ్గించండి, మాస్క్ ధరించండి, ఇంట్లో గాలిని శుభ్రంగా ఉంచండి."),
+h4:L_("Treat today as a stay-indoors day. Only essential trips, with an N95.","आज घर के अंदर रहें। ज़रूरी काम पर ही जाएँ, N95 के साथ।","आज घरातच राहा. फक्त आवश्यक प्रवास, N95 सह.","আজ ঘরে থাকুন। শুধু জরুরি কাজে বেরোন, N95 পরে।","இன்று வீட்டிலேயே இருங்கள். அவசியப் பயணம் மட்டும், N95 உடன்.","ఈ రోజు ఇంట్లోనే ఉండండి. అత్యవసర పనులకే, N95 తో వెళ్ళండి."),
+h5:L_("Health-emergency level. Stay in, run purifiers, and avoid any outdoor exertion.","स्वास्थ्य आपातकाल स्तर। घर में रहें, प्यूरीफायर चलाएँ, बाहर कोई मेहनत न करें।","आरोग्य आणीबाणीची पातळी. घरात राहा, प्युरिफायर चालवा, बाहेर कष्ट टाळा.","স্বাস্থ্য জরুরি অবস্থা। ঘরে থাকুন, পিউরিফায়ার চালান, বাইরে পরিশ্রম এড়ান।","சுகாதார அவசர நிலை. வீட்டிலேயே இருங்கள், சுத்திகரிப்பானை இயக்குங்கள், வெளிப்புற உழைப்பைத் தவிருங்கள்.","ఆరోగ్య అత్యవసర స్థాయి. ఇంట్లో ఉండండి, ప్యూరిఫైయర్ నడపండి, బయట శ్రమ మానండి."),
+morning:L_("Morning","सुबह","सकाळ","সকাল","காலை","ఉదయం"),
+midday:L_("Midday","दोपहर","दुपार","দুপুর","நண்பகல்","మధ్యాహ్నం"),
+evening:L_("Evening","शाम","संध्याकाळ","সন্ধ্যা","மாலை","సాయంత్రం"),
+night:L_("Night","रात","रात्र","রাত","இரவு","రాత్రి"),
+tag_High:L_("High impact","ज़्यादा असर","जास्त परिणाम","বেশি প্রভাব","அதிக தாக்கம்","ఎక్కువ ప్రభావం"),
+tag_Medium:L_("Medium impact","मध्यम असर","मध्यम परिणाम","মাঝারি প্রভাব","மிதமான தாக்கம்","మధ్యస్థ ప్రభావం"),
+tag_Low:L_("Low impact","कम असर","कमी परिणाम","কম প্রভাব","குறைந்த தாக்கம்","తక్కువ ప్రభావం"),
+tag_Myth:L_("Myth","मिथक","गैरसमज","ভুল ধারণা","தவறான நம்பிக்கை","అపోహ"),
+why:L_("Why:","क्यों:","का:","কেন:","ஏன்:","ఎందుకు:"),
+impact_title:L_("Direct impact of today's choices","आज के आपके फ़ैसलों का सीधा असर","आजच्या निवडींचा थेट परिणाम","আজকের সিদ্ধান্তের সরাসরি প্রভাব","இன்றைய தேர்வுகளின் நேரடி தாக்கம்","ఈ రోజు నిర్ణయాల ప్రత్యక్ష ప్రభావం"),
+usual:L_("Usual habits","सामान्य आदतें","नेहमीच्या सवयी","স্বাভাবিক অভ্যাস","வழக்கமான பழக்கம்","సాధారణ అలవాట్లు"),
+withplan:L_("With this plan","इस योजना के साथ","या योजनेसह","এই পরিকল্পনায়","இத்திட்டத்துடன்","ఈ ప్రణాళికతో"),
+cut:L_("Following this plan cuts your estimated PM2.5 intake by about {n} today.","इस योजना से आज आपका अनुमानित PM2.5 सेवन लगभग {n} कम होगा।","या योजनेमुळे आज तुमचे अंदाजे PM2.5 सेवन सुमारे {n} कमी होईल.","এই পরিকল্পনায় আজ আপনার আনুমানিক PM2.5 গ্রহণ প্রায় {n} কমবে।","இந்தத் திட்டத்தால் இன்று உங்கள் PM2.5 உட்கொள்ளல் சுமார் {n} குறையும்.","ఈ ప్రణాళికతో ఈ రోజు మీ అంచనా PM2.5 పీల్చడం సుమారు {n} తగ్గుతుంది."),
+fc_title:L_("Next 48 hours (live forecast)","अगले 48 घंटे (लाइव पूर्वानुमान)","पुढील ४८ तास (थेट अंदाज)","আগামী ৪৮ ঘণ্টা (লাইভ পূর্বাভাস)","அடுத்த 48 மணி நேரம் (நேரடி முன்னறிவிப்பு)","తదుపరి 48 గంటలు (లైవ్ అంచనా)"),
+best:L_("Best time outdoors","बाहर निकलने का सबसे अच्छा समय","बाहेर पडण्याची सर्वोत्तम वेळ","বাইরে যাওয়ার সেরা সময়","வெளியே செல்ல சிறந்த நேரம்","బయటకు వెళ్లడానికి మంచి సమయం"),
+worst:L_("Worst","सबसे खराब","सर्वात खराब","সবচেয়ে খারাপ","மிக மோசம்","అత్యంత చెడు"),
+today_l:L_("Today","आज","आज","আজ","இன்று","ఈ రోజు"),
+tom_l:L_("Tomorrow","कल","उद्या","আগামীকাল","நாளை","రేపు"),
+live_ok:L_("● Live · updated {t} local time · estimated from PM2.5/PM10 (modelled by Open-Meteo/CAMS). Official AQI uses 24-h averages and may differ.","● लाइव · {t} पर अपडेट · PM2.5/PM10 से अनुमानित (Open-Meteo/CAMS मॉडल)। आधिकारिक AQI 24 घंटे के औसत पर होता है, इसलिए अलग हो सकता है।"),
+live_fail:L_("Couldn't fetch live data here (some viewers block outside requests). Showing a manual value. Open the downloaded file in your browser or host it to get live readings.","यहाँ लाइव डेटा नहीं मिल सका। हाथ से डाला गया मान दिखाया जा रहा है। लाइव रीडिंग के लिए फ़ाइल को सीधे ब्राउज़र में खोलें या होस्ट करें।"),
+loading:L_("Loading live air quality…","लाइव वायु गुणवत्ता लोड हो रही है…"),
+xl_btn:L_("Translate details with AI","विवरण AI से अनुवाद करें","तपशील AI ने भाषांतरित करा","বিস্তারিত AI দিয়ে অনুবাদ","விவரங்களை AI மூலம் மொழிபெயர்","వివరాలను AI తో అనువదించు"),
+ask_ph:L_("Ask about smog, masks, kids…","स्मॉग, मास्क, बच्चों के बारे में पूछें…","स्मॉग, मास्क, मुलांबद्दल विचारा…","স্মগ, মাস্ক, শিশুদের বিষয়ে জিজ্ঞাসা করুন…","புகைமூட்டம், முகக்கவசம், குழந்தைகள் பற்றி கேளுங்கள்…","పొగమంచు, మాస్క్, పిల్లల గురించి అడగండి…"),
+ask_btn:L_("Ask","पूछें","विचारा","জিজ্ঞাসা","கேள்","అడుగు"),
+aloud:L_("Read answers aloud","जवाब बोलकर सुनाएँ","उत्तर वाचून दाखवा","উত্তর পড়ে শোনান","பதில்களை உரக்கப் படி","సమాధానాలు గట్టిగా చదువు"),
+va_title:L_("Hands-free voice assistant","हैंड्स-फ़्री वॉइस असिस्टेंट","हँड्स-फ्री व्हॉइस असिस्टंट","হ্যান্ডস-ফ্রি ভয়েস অ্যাসিস্ট্যান্ট","கைகளற்ற குரல் உதவியாளர்","హ్యాండ్స్-ఫ్రీ వాయిస్ అసిస్టెంట్"),
+va_idle:L_("Tap the mic once. It listens, answers aloud, then listens again.","एक बार माइक दबाएँ। यह सुनेगा, बोलकर जवाब देगा, फिर दोबारा सुनेगा।","एकदा माइक दाबा. ते ऐकेल, बोलून उत्तर देईल, मग पुन्हा ऐकेल.","একবার মাইক টিপুন। এটি শুনবে, জোরে উত্তর দেবে, তারপর আবার শুনবে।","ஒருமுறை மைக்கைத் தட்டுங்கள். கேட்டு, சத்தமாகப் பதிலளித்து, மீண்டும் கேட்கும்.","ఒకసారి మైక్ నొక్కండి. వింటుంది, గట్టిగా సమాధానం చెబుతుంది, మళ్లీ వింటుంది."),
+va_listen:L_("Listening… (tap to stop)","सुन रहा हूँ… (रोकने के लिए दबाएँ)","ऐकत आहे… (थांबवण्यासाठी दाबा)","শুনছি… (থামাতে টিপুন)","கேட்கிறேன்… (நிறுத்த தட்டவும்)","వింటున్నాను… (ఆపడానికి నొక్కండి)"),
+va_think:L_("Thinking…","सोच रहा हूँ…","विचार करत आहे…","ভাবছি…","யோசிக்கிறேன்…","ఆలోచిస్తున్నాను…"),
+va_speak:L_("Speaking… (tap to interrupt and talk)","बोल रहा हूँ… (टोकने के लिए दबाएँ)","बोलत आहे… (मध्येच बोलण्यासाठी दाबा)","বলছি… (থামিয়ে কথা বলতে টিপুন)","பேசுகிறேன்… (இடைமறிக்கத் தட்டவும்)","చెబుతున్నాను… (ఆపి మాట్లాడటానికి నొక్కండి)"),
+va_aqi:L_("{city}: AQI {n}, {band}.","{city}: AQI {n}, {band}।"),
+disc:L_("General wellness information, not medical advice. If you or a family member has breathing trouble, chest pain or worsening symptoms, contact a doctor. Impact figures are rule-of-thumb estimates, with assumptions shown next to them.","सामान्य स्वास्थ्य जानकारी, चिकित्सीय सलाह नहीं। साँस की तकलीफ़, सीने में दर्द या बिगड़ते लक्षण हों तो डॉक्टर से मिलें। असर के आँकड़े मोटे अनुमान हैं।")
+};
+let LANG="en";
+const t=(k,v)=>{const r=TR[k];let s=r?(r[LANG]||r.en):k;if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s;};
+const bandName=i=>t("b"+i);
+function applyStatic(){
+ $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+ $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+ document.documentElement.lang=LANG;
+}
+
+/* ================= model ================= */
+const BANDS=[{max:50,c:"#2e9e5b"},{max:100,c:"#6fa83a"},{max:200,c:"#d99a0b"},{max:300,c:"#ee7a2c"},{max:400,c:"#d6372c"},{max:9999,c:"#8e1b3a"}];
+const bandIdx=a=>BANDS.findIndex(b=>a<=b.max);
+const T25=[[0,30,0,50],[30,60,50,100],[60,90,100,200],[90,120,200,300],[120,250,300,400],[250,380,400,500]];
+const T10=[[0,50,0,50],[50,100,50,100],[100,250,100,200],[250,350,200,300],[350,430,300,400],[430,510,400,500]];
+function sub(c,T){if(c==null||isNaN(c))return null;for(const [cl,ch,al,ah] of T)if(c<=ch)return al+(c-cl)*(ah-al)/(ch-cl);return 500;}
+function aqiFrom(p25,p10){const a=sub(p25,T25),b=sub(p10,T10);if(a==null&&b==null)return null;return Math.round(Math.max(a??0,b??0));}
+function pm25(a){a=Math.min(a,500);for(const [cl,ch,al,ah] of T25)if(a<=ah)return cl+(a-al)*(ch-cl)/(ah-al);return 380;}
+const CIG=22;
+const MASK={none:1,surg:.75,n95:.3};
+function exposure(C,o){const inf=o.closed?.5:.8,pur=o.pur?.4:1;return(o.out*C*MASK[o.mask]+(24-o.out)*C*inf*pur)/24;}
+const CO2={car:.17,carpool:.06,two:.04,bus:.03,metro:.03,walk:0,wfh:0};
+
+/* ================= state ================= */
+const PRESETS=[["Delhi",28.6139,77.209,320],["Lucknow",26.8467,80.9462,280],["Kanpur",26.4499,80.3319,290],["Patna",25.5941,85.1376,270],["Kolkata",22.5726,88.3639,200],["Mumbai",19.076,72.8777,150],["Ahmedabad",23.0225,72.5714,170],["Pune",18.5204,73.8567,130],["Jaipur",26.9124,75.7873,230],["Bengaluru",12.9716,77.5946,90],["Chennai",13.0827,80.2707,100],["Hyderabad",17.385,78.4867,130],["Lahore",31.5204,74.3587,300],["Dhaka",23.8103,90.4125,250]];
+const DEF={city:"Delhi",country:"India",lat:28.6139,lon:77.209,aqi:320,manual:false,kids:false,elderly:false,resp:false,preg:false,commute:"two",km:8,days:5,out:2,cook:"lpg",heat:"layers",pur:"no",lang:"en"};
+let S={...DEF};
+const ld=(k,d)=>{try{const j=localStorage.getItem(k);return j?JSON.parse(j):d;}catch(e){return d;}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+S={...DEF,...ld("saafsaans",{})};LANG=LANGS[S.lang]?S.lang:"en";
+const save=()=>{S.lang=LANG;sv("saafsaans",S);};
+let LIVE=null,liveState="idle"; // idle|loading|ok|fail
+let W={mask:"n95",closed:true,pur:false,out:1},wInit=false;
+
+function ctx(){
+ const sens=S.kids||S.elderly||S.resp||S.preg;
+ const bi=bandIdx(S.aqi),ei=Math.min(5,bi+(sens?1:0));
+ const C=(LIVE&&!S.manual&&LIVE.pm25!=null)?LIVE.pm25:pm25(S.aqi);
+ return{sens,bi,ei,b:BANDS[bi],C};
+}
+function planScenario(c){const caps=[99,99,3,1.5,1,.5];return{out:Math.min(S.out,caps[c.ei]),mask:c.ei>=3?"n95":"none",closed:c.ei>=3,pur:S.pur==="yes"};}
+const baseScenario=()=>({out:S.out,mask:"none",closed:false,pur:S.pur==="yes"});
+
+/* ================= live data ================= */
+const GEO="https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=";
+const AQURL="https://air-quality-api.open-meteo.com/v1/air-quality?current=pm2_5,pm10&hourly=pm2_5,pm10&forecast_days=3&timezone=auto";
+async function jget(url){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error("http "+r.status);return await r.json();}finally{clearTimeout(to);}}
+const WXURL="https://api.open-meteo.com/v1/forecast?current=temperature_2m,relative_humidity_2m,wind_speed_10m&hourly=boundary_layer_height&forecast_days=2&timezone=auto";
+const ENG_BANDS=["Good","Satisfactory","Moderate","Poor","Very poor","Severe"];
+async function loadAir(lat,lon){
+ const [j,wx]=await Promise.all([jget(`${AQURL}&latitude=${lat}&longitude=${lon}`),jget(`${WXURL}&latitude=${lat}&longitude=${lon}`).catch(()=>null)]);
+ const ct=j.current.time,H=j.hourly;
+ let i0=H.time.indexOf(ct.slice(0,13)+":00");if(i0<0)i0=Math.max(0,H.time.findIndex(x=>x>=ct));
+ const hrs=[];for(let i=i0;i<Math.min(H.time.length,i0+48);i++){const a=aqiFrom(H.pm2_5[i],H.pm10[i]);if(a!=null)hrs.push({t:H.time[i],aqi:a});}
+ const a=aqiFrom(j.current.pm2_5,j.current.pm10);
+ if(a==null)throw new Error("no data");
+ const out={pm25:j.current.pm2_5,pm10:j.current.pm10,aqi:a,time:ct,hrs,wx:null};
+ if(wx&&wx.current){
+  const k=wx.hourly.time.indexOf(wx.current.time.slice(0,13)+":00");
+  const blh=k>=0?wx.hourly.boundary_layer_height[k]:null,wind=wx.current.wind_speed_10m;
+  const vi=(blh!=null&&wind!=null)?blh*(wind/3.6):null; // ventilation index, m2/s
+  out.wx={temp:wx.current.temperature_2m,rh:wx.current.relative_humidity_2m,wind,blh,vi,verdict:vi==null?null:vi<2000?"trapped":vi<6000?"fair":"clear"};
+ }
+ return out;
+}
+async function fetchLive(){
+ if(S.lat==null)return;
+ liveState="loading";renderLive();
+ try{
+  LIVE=await loadAir(S.lat,S.lon);liveState="ok";
+  if(!S.manual){S.aqi=LIVE.aqi;$("#aqi").value=S.aqi;}
+ }catch(e){
+  LIVE=null;liveState="fail";
+  const p=PRESETS.find(x=>x[0]===S.city);
+  if(p&&!S.manual){S.aqi=p[3];$("#aqi").value=S.aqi;}
+ }
+ save();renderLive();renderAll();
+}
+function atmosSentence(){
+ const w=LIVE&&LIVE.wx;if(!w||!w.verdict)return"";
+ const m=Math.round(w.blh),wd=Math.round(w.wind),tp=Math.round(w.temp);
+ if(w.verdict==="trapped")return `Right now the air is not mixing: the mixing layer is only about ${m} m deep and the wind is about ${wd} km/h, at ${tp}°C. Smoke and exhaust stay trapped near the ground, like a lid on a pot, so pollution builds up.`;
+ if(w.verdict==="fair")return `Mixing is limited: the mixing layer is about ${m} m deep with wind around ${wd} km/h (${tp}°C). Pollution disperses slowly, so local sources still matter.`;
+ return `The atmosphere is ventilating well: the mixing layer is about ${m} m deep with wind around ${wd} km/h (${tp}°C). Pollution is being diluted and carried away.`;
+}
+function renderLive(){
+ const el=$("#liveStatus");
+ if(liveState==="loading")el.textContent=t("loading");
+ else if(liveState==="ok")el.textContent=t("live_ok",{t:LIVE.time.slice(11,16)});
+ else if(liveState==="fail")el.textContent=t("live_fail");
+ else el.textContent="";
+ $("#cityNow").innerHTML=`📍 <b>${esc(S.city)}</b>${S.country?", "+esc(S.country):""}`;
+}
+async function searchCity(q){
+ const box=$("#cres");box.innerHTML="";
+ q=q.trim();if(!q)return;
+ try{
+  const j=await jget(GEO+encodeURIComponent(q));
+  const rs=j.results||[];
+  if(!rs.length){box.innerHTML=`<div class="small">No match. Try another spelling.</div>`;}
+  rs.forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent=[r.name,r.admin1,r.country].filter(Boolean).join(", ");b.onclick=()=>pickCity(r.name,r.country||"",r.latitude,r.longitude);box.appendChild(b);});
+ }catch(e){
+  const b=document.createElement("button");b.type="button";b.textContent=`Use “${q}” as my city (enter AQI manually)`;
+  b.onclick=()=>{pickCity(q,"",null,null);S.manual=true;$("#manual").checked=true;save();};
+  box.innerHTML=`<div class="small">City lookup isn't reachable from here.</div>`;box.appendChild(b);
+ }
+}
+function pickCity(name,country,lat,lon){
+ S.city=name;S.country=country;S.lat=lat;S.lon=lon;LIVE=null;$("#cres").innerHTML="";$("#cq").value="";
+ if(lat==null){liveState="fail";save();renderLive();renderAll();}else{S.manual=false;$("#manual").checked=false;fetchLive();}
+}
+function buildPresets(){
+ $("#presets").innerHTML="";
+ PRESETS.forEach(p=>{const b=document.createElement("button");b.type="button";b.textContent=p[0];b.onclick=()=>pickCity(p[0],p[0]==="Lahore"?"Pakistan":p[0]==="Dhaka"?"Bangladesh":"India",p[1],p[2]);$("#presets").appendChild(b);});
+}
+
+/* ================= content builders ================= */
+function item(title,why,imp){return `<div class="item"><b class="tx">${esc(title)}</b>${imp?`<span class="tag t-${imp}">${esc(t("tag_"+imp))}</span>`:""}${why?`<span class="why"><i>${esc(t("why"))}</i> <span class="tx">${esc(why)}</span></span>`:""}</div>`;}
+const blk=(title,sub,items)=>`<div class="blk"><h3>${esc(title)} <span>${sub}</span></h3>${items.join("")}</div>`;
+
+function dayBlocks(c){
+ const e=c.ei,mode=S.commute,mor=[],mid=[],eve=[],nig=[];
+ if(e>=3)mor.push(item("Do exercise and school assembly indoors today","Cold, still air traps smoke and vehicle exhaust near the ground, so early morning is often the worst of the day. Heavy breathing pulls more particles deep into the lungs.","High"));
+ else if(e===2)mor.push(item("Keep morning workouts light, or shift them to late morning","Moderate air is fine for most people, but the early haze is usually thicker than the afternoon reading.","Medium"));
+ else mor.push(item("Normal outdoor routine is fine","Air is within a comfortable range, so the benefits of activity outweigh the risk.",""));
+ if(mode==="wfh")mor.push(item("Stay in. You already skip the commute exposure","Fewer minutes next to traffic means fewer of the highest-concentration breaths.","High"));
+ else if(e>=3&&(mode==="two"||mode==="walk"))mor.push(item("Wear a well-fitted N95/FFP2 for the ride or walk","You are in the traffic plume with no barrier. A fitted N95 can cut particles you breathe in by roughly 70% in real use, but cloth or loose masks do little.","High"));
+ else if(e>=3&&(mode==="bus"||mode==="metro"))mor.push(item("Carry an N95 for platforms and bus stops","Waiting at roadside stops is where most of your exposure on public transport comes from.","Medium"));
+ else if(e>=3&&(mode==="car"||mode==="carpool"))mor.push(item("Windows up, AC on recirculate, and check the cabin filter","Cabin air filters trap a good share of particles only when they are clean and the vent is on recirculate.","Medium"));
+ if(e<=3)mid.push(item("Air the house for 10–15 min around 1–4 pm","Midday sun lifts the haze a little, so this is the least-bad time to swap stale indoor air.","Medium"));
+ else mid.push(item("Keep windows shut all day. Run errands in this window only if essential","Even the best hour is still above safe levels, and indoor air leaks outward fast if windows are opened.","High"));
+ if(S.kids)mid.push(item(e>=3?"Move children's playtime indoors":"Outdoor play is okay in short bursts",e>=3?"Children breathe faster for their size and their lungs are still developing, so the same air does more damage.":"Watch for coughing or wheeze and bring them in if it starts.",e>=3?"High":""));
+ if(S.elderly||S.resp)mid.push(item("Keep rescue inhalers and prescribed medicines within reach","Smog days are when flare-ups happen. Check with your doctor on a written action plan.","High"));
+ eve.push(item(e>=2?"Skip the evening walk. Pollution rises again at dusk":"A short evening walk is fine","Temperatures drop, the air layer gets shallower and rush-hour traffic adds exhaust at the same time.",e>=3?"High":"Medium"));
+ if(S.cook==="bio")eve.push(item("Cook outdoors or with a hood or open vent, and keep kids away","Burning solid fuel indoors makes PM2.5 inside the home often higher than outside. This is one of the biggest controllable sources.","High"));
+ else eve.push(item("Switch on the chimney or exhaust fan while cooking, and for 10 min after","Frying and high-heat tadka release fine particles and NO₂ that otherwise linger in the home.","Medium"));
+ if(S.heat==="burn")eve.push(item("Replace the bonfire with layers, a hot-water bottle or an electric heater","Burning wood or waste puts out far more smoke per unit of heat than any other source in your day, and your own street breathes it.","High"));
+ nig.push(item(S.pur==="yes"?"Run the purifier in the bedroom with doors shut":"Make the bedroom your clean room: doors shut, gaps sealed","You spend about eight hours there. Lowering particles in that one room cuts a large share of your daily dose.","High"));
+ nig.push(item("Change clothes and wash face and hands when you come home","Fine soot rides in on hair and clothes and gets released inside.","Low"));
+ return blk(t("morning"),"6–10",mor)+blk(t("midday"),"11–16",mid)+blk(t("evening"),"16–21",eve)+blk(t("night"),"21+",nig);
+}
+function bars(rows){const max=Math.max(...rows.map(r=>r.v),1);
+ return `<div class="bars">`+rows.map(r=>`<div class="bar"><div class="nm">${r.n}</div><div class="tr"><div class="fl" style="width:${Math.max(2,r.v/max*100)}%;background:${r.c}"></div></div><div class="v"><b>${r.v.toFixed(1)}</b> cig-eq</div></div>`).join("")+`</div>`;}
+
+const hr12=h=>{h=+h;return (h%12||12)+(h<12?" am":" pm");};
+function forecastCard(){
+ if(!LIVE||!LIVE.hrs.length)return"";
+ const H=LIVE.hrs,mx=Math.max(...H.map(x=>x.aqi),100),w=480,hh=110,bw=w/H.length;
+ let svg=`<svg viewBox="0 0 ${w} ${hh+22}" role="img" aria-label="AQI forecast">`;
+ H.forEach((x,i)=>{const h=Math.max(2,x.aqi/mx*hh);svg+=`<rect x="${(i*bw+1).toFixed(1)}" y="${(hh-h).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${BANDS[bandIdx(x.aqi)].c}"><title>${x.t.slice(5,10)} ${x.t.slice(11,16)} · AQI ${x.aqi}</title></rect>`;
+  const hr=+x.t.slice(11,13);if(hr%6===0)svg+=`<text x="${(i*bw).toFixed(1)}" y="${hh+14}" font-size="9" fill="#5d6b70">${hr===0?x.t.slice(8,10)+"/"+x.t.slice(5,7):hr12(hr)}</text>`;});
+ svg+=`</svg>`;
+ const days={};H.forEach(x=>{(days[x.t.slice(0,10)]=days[x.t.slice(0,10)]||[]).push(x);});
+ const keys=Object.keys(days).slice(0,2);
+ const lines=keys.map((k,i)=>{const d=days[k],day=d.filter(x=>+x.t.slice(11,13)>=7&&+x.t.slice(11,13)<=19),pool=day.length?day:d;
+  const bestH=pool.reduce((a,b)=>b.aqi<a.aqi?b:a),worstH=d.reduce((a,b)=>b.aqi>a.aqi?b:a);
+  return `<div><b>${esc(t(i===0?"today_l":"tom_l"))}:</b> ${esc(t("best"))} ≈ <b>${hr12(+bestH.t.slice(11,13))}</b> (AQI ${bestH.aqi}) · ${esc(t("worst"))} ≈ <b>${hr12(+worstH.t.slice(11,13))}</b> (AQI ${worstH.aqi})</div>`;}).join("");
+ return `<div class="card fc"><h2>${esc(t("fc_title"))}</h2>${svg}${lines}</div>`;
+}
+
+function atmosCard(){
+ const w=LIVE&&LIVE.wx;if(!w)return"";
+ const col={trapped:"#d6372c",fair:"#d99a0b",clear:"#2e9e5b"}[w.verdict]||"#888";
+ const lab={trapped:"Trapped",fair:"Limited mixing",clear:"Ventilating"}[w.verdict]||"";
+ return `<div class="card"><h2 class="tx">The atmosphere right now</h2>
+  <div class="row" style="flex-wrap:wrap;gap:14px;margin-bottom:8px">
+   <div><div class="small">🌡️ Temp</div><b>${Math.round(w.temp)}°C</b></div>
+   <div><div class="small">💧 Humidity</div><b>${Math.round(w.rh)}%</b></div>
+   <div><div class="small">🌬️ Wind</div><b>${Math.round(w.wind)} km/h</b></div>
+   <div><div class="small">☁️ Mixing height</div><b>${Math.round(w.blh)} m</b></div>
+   <div><div class="small">Dispersion</div><b style="color:${col}">${lab}</b></div></div>
+  <div class="tx">${esc(atmosSentence())}</div>
+  <div class="small tx" style="margin-top:6px">Mixing height is how high pollution can spread upward. On cold, still winter days it collapses to a few hundred metres, the main reason smog is worst in the morning and at night. Ventilation index = mixing height × wind speed (rule of thumb: under 2000 m²/s is poor).</div></div>`;
+}
+function renderToday(c){
+ const base=exposure(c.C,baseScenario()),plan=exposure(c.C,planScenario(c));
+ const red=base>0?Math.round((1-plan/base)*100):0;
+ $("#p-today").innerHTML=
+  (c.sens&&c.ei!==c.bi?`<div class="note tx">Because someone in your household is more sensitive, advice is applied one level stricter than today's official band.</div>`:"")+
+  `<div class="note"><b>${esc(t("h"+c.ei))}</b></div>`+
+  atmosCard()+forecastCard()+
+  `<div class="card"><h2>${esc(t("impact_title"))}</h2>
+    ${bars([{n:esc(t("usual")),v:base/CIG,c:BANDS[c.bi].c},{n:esc(t("withplan")),v:plan/CIG,c:"#1f6f6b"}])}
+    <div>${esc(t("cut",{n:"§"})).replace("§",`<span class="big2">${red}%</span>`)}</div>
+    <div class="small tx" style="margin-top:6px">Outside air ≈ ${Math.round(c.C)} µg/m³ PM2.5, equal to roughly ${(c.C/CIG).toFixed(1)} cigarettes a day if you breathed it for 24 h (rule of thumb: 22 µg/m³ ≈ 1 cigarette). The model uses your hours outdoors, how leaky the house is, mask fit and purifier.</div>
+    <div class="small" style="margin-top:6px"><a href="#" data-go="whatif">${esc(t("tab_whatif"))} →</a></div></div>`+
+  `<div class="blocks">${dayBlocks(c)}</div>`;
+}
+
+function renderIndoor(c){
+ const has=S.pur==="yes",it=[];
+ if(has)it.push(item("Run your purifier continuously on low in the bedroom, and move it to the living room by day","Particles keep arriving through gaps, so a purifier only helps while it is running. Low and steady is quieter and cheaper than bursts on high. Keep it a metre from walls and replace the filter on schedule.","High"));
+ else{
+  it.push(item("Buy a HEPA purifier sized to the room","Look for a clean-air delivery rate (CADR) of about two-thirds of the floor area in sq ft. Start with the bedroom. This is the single most effective indoor step.","High"));
+  it.push(item("Or build a DIY box-fan filter (Corsi-Rosenthal cube)","A box fan with four MERV-13 style filters taped into a cube removes particles about as well as many commercial units, at a fraction of the price. Fan on, filters facing out.","High"));
+ }
+ it.push(item("Seal gaps: draught strips on doors and windows, a rolled towel under the bedroom door","Smog leaks in through every crack. Slowing air exchange keeps outdoor particles out for longer, especially at night.","Medium"));
+ it.push(item(c.ei>=4?"Do not open windows today":"Ventilate in short bursts at midday, not in the morning or night","Open windows during the haze peak let in outdoor-level PM2.5 within minutes.","Medium"));
+ it.push(item("Damp-mop and wet-wipe instead of dry sweeping","Dry sweeping lifts settled dust back into the air you breathe. A vacuum without a HEPA filter does the same.","Medium"));
+ it.push(item("No incense, mosquito coils, candles or indoor burning","One stick of incense or a coil can raise indoor PM2.5 to well above outdoor smog levels in a closed room.","Medium"));
+ if(S.cook!=="induction")it.push(item(S.cook==="bio"?"Move off solid-fuel cooking when you can: LPG or induction":"Keep the chimney on, and consider an induction hob for daily cooking","Cooking is the largest indoor particle source in most homes; removing combustion removes the source.","High"));
+ it.push(item("Take shoes off at the door and wash hair and face after being outside","Soot settles on shoes and clothes and spreads through the house.","Low"));
+ it.push(item("Don't count on houseplants","Plants do not clean room air at a meaningful rate. You would need hundreds in a room to match one purifier. Enjoy them, but don't rely on them.","Myth"));
+ it.push(item("Avoid \"ozone\" or ion-generating air cleaners","They can add ozone, which irritates lungs and does not remove smog particles well. Choose HEPA filtration.","Myth"));
+ $("#p-indoor").innerHTML=`<div class="note tx">Winter smog is mostly PM2.5, particles small enough to cross from the lungs into the blood. Indoors, you can control the dose much more than outdoors. These are ranked by effect for your home.</div><div class="card">${it.join("")}</div>`;
+}
+
+function renderSwaps(c){
+ const m=S.commute,km=S.km,d=S.days,cur=CO2[m]*km*2*d*4.3,swaps=[];
+ if(m==="car")swaps.push(item("Carpool or take the metro two days a week","Fewer cars means less exhaust at the places where kids and walkers breathe. Each shared seat also cuts your own CO₂ share.","High"));
+ if(m==="two"||m==="car"||m==="carpool")swaps.push(item("Turn the engine off at red lights over 30 s and keep tyres inflated","Idling puts out fuel burn with zero distance. Under-inflated tyres raise fuel use.","Low"));
+ swaps.push(item("Do errands in one trip, or use delivery batching","Cold starts are the most polluting minutes of a petrol engine's trip.","Medium"));
+ swaps.push(item("Compost garden waste, and never burn leaves, plastic or rubbish","Open burning produces thick toxic smoke at ground level, and it is one of the cheapest sources for a street to eliminate.","High"));
+ swaps.push(item("Choose LPG, PNG or induction over wood, dung or coal","Clean fuels remove the smoke at the source, inside the home where it hurts most.","High"));
+ swaps.push(item("Skip firecrackers; swap in diyas, lights or community events","Fireworks add a sharp spike of metal-laden PM on top of winter inversion nights.","Medium"));
+ swaps.push(item("When replacing a vehicle, look at CNG or electric","Tailpipe particles and NOx fall sharply, and so do running costs over a few years.","Medium"));
+ $("#p-swaps").innerHTML=`<div class="card"><h2 class="tx">Commute swap calculator</h2>
+  <div class="row"><div><label class="tx">Switch to</label><select id="altMode">${Object.keys(CO2).filter(k=>k!==m).map(k=>`<option value="${k}" ${k===(m==="metro"?"walk":"metro")?"selected":""}>${esc(t(k))}</option>`).join("")}</select></div>
+  <div><label class="tx">On how many days a week</label><input type="number" id="altDays" min="0" max="7" value="${Math.min(2,d)}"></div></div>
+  <div id="altOut" style="margin-top:12px"></div>
+  <div class="small tx">Estimate: about ${CO2[m].toFixed(2)} kg CO₂ per passenger-km for your current mode, 2 trips a day, 4.3 weeks a month. Real figures vary by vehicle and load.</div></div>
+  <div class="card">${swaps.join("")}</div>`;
+ const upd=()=>{const a=$("#altMode").value,n=Math.min(d,Math.max(0,+$("#altDays").value||0)),s=(CO2[m]-CO2[a])*km*2*n*4.3;
+  $("#altOut").innerHTML=cur>0?`<div>${esc(t(m))} → <b>${esc(t(a))}</b> × ${n}/wk: <span class="big2">${s>=0?"−":"+"}${Math.abs(s).toFixed(0)} kg CO₂</span> / month (now ≈ ${cur.toFixed(0)} kg)</div>`:`<div>0 kg CO₂ ✔</div>`;};
+ $("#altMode").onchange=upd;$("#altDays").oninput=upd;upd();
+}
+
+function renderWhatIf(c){
+ if(!wInit){const p=planScenario(c);W={out:S.out,mask:p.mask,closed:p.closed,pur:p.pur};wInit=true;}
+ const base=exposure(c.C,baseScenario()),sc=exposure(c.C,W),red=Math.round((1-sc/base)*100);
+ $("#p-whatif").innerHTML=`<div class="card"><h2 class="tx">Try your own combination</h2>
+  <div class="row"><div><label class="tx">Hours outdoors</label><input type="range" id="wOut" min="0" max="8" step="0.5" value="${W.out}"><div class="small"><b id="wOutV">${W.out}</b> h</div></div>
+  <div><label class="tx">Mask outdoors</label><select id="wMask"><option value="none">—</option><option value="surg">Surgical / cloth</option><option value="n95">N95 / FFP2 (fitted)</option></select></div></div>
+  <label class="chk"><input type="checkbox" id="wClosed" ${W.closed?"checked":""}> <span class="tx">Keep windows closed at home</span></label>
+  <label class="chk"><input type="checkbox" id="wPur" ${W.pur?"checked":""}> <span class="tx">Run a HEPA purifier (or DIY box-fan filter)</span></label>
+  ${bars([{n:esc(t("usual")),v:base/CIG,c:BANDS[c.bi].c},{n:"✔",v:sc/CIG,c:"#1f6f6b"}])}
+  <div>${red>=0?"−":"+"}<span class="big2">${Math.abs(red)}%</span></div>
+  <div class="small tx" style="margin-top:8px">Assumptions (rough): closed windows let in ~50% of outdoor PM2.5, open ~80%; a purifier cuts the remainder by ~60%; a surgical or cloth mask passes ~75%; a fitted N95 passes ~30% in real-world use (5% on a perfect fit); 1 cigarette-equivalent = 22 µg/m³ for 24 h.</div></div>`;
+ $("#wMask").value=W.mask;
+ const upd=()=>{W={out:+$("#wOut").value,mask:$("#wMask").value,closed:$("#wClosed").checked,pur:$("#wPur").checked};renderWhatIf(ctx());xlate();};
+ ["#wOut","#wMask","#wClosed","#wPur"].forEach(s=>$(s).onchange=upd);
+ $("#wOut").oninput=e=>{$("#wOutV").textContent=e.target.value;};
+}
+
+/* ---------- community layer ---------- */
+const PLEDGES=["No burning of leaves, waste or wood, and I will speak up if I see it","Carpool, metro or bus at least 2 days a week","Switch off engines at red lights and school gates","Move kids' play and PE indoors when AQI is above 200","Wear a fitted N95, not cloth, outdoors on bad-air days","No firecrackers, incense or coils indoors","Check on an elderly neighbour on Poor-or-worse days","Share the daily AQI in my building or school group"];
+const RTYPES={waste:["open burning of waste or leaves","कचरा/पत्ते खुले में जलाना"],dust:["construction dust without water sprinkling or covering","निर्माण स्थल की धूल (बिना पानी छिड़काव/ढकाव)"],idle:["idling or smoky vehicles","वाहनों का लगातार चालू रहना / धुआँ छोड़ते वाहन"],ind:["industrial or brick-kiln smoke","फैक्ट्री या ईंट-भट्ठे का धुआँ"],oth:["a local pollution source","स्थानीय प्रदूषण स्रोत"]};
+let pledges=ld("ss_pledges",[]),rooms=ld("ss_rooms",[]);
+function ta(id,text){return `<textarea id="${id}" readonly>${esc(text)}</textarea><div style="margin:6px 0 10px"><button class="sec" data-copy="${id}">Copy</button></div>`;}
+function reportText(){
+ const g=id=>($("#"+id)?$("#"+id).value:"")||"";
+ const type=g("rType")||"waste",hi=g("rLang")==="hi",c=ctx(),place=g("rPlace")||"[location]",det=g("rDet"),now=new Date().toLocaleString();
+ if(hi)return `सेवा में,\nक्षेत्रीय अधिकारी / नगर आयुक्त,\n${S.city}\n\nविषय: ${RTYPES[type][1]} की शिकायत\n\nमैं ${now} को ${place} पर ${RTYPES[type][1]} की सूचना देना चाहता/चाहती हूँ। ${det}\n${S.city} में अभी वायु गुणवत्ता ${S.aqi} (${bandName(c.bi)}) है, जिससे बच्चों और बुज़ुर्गों सहित निवासियों को परेशानी हो रही है। कृपया कार्रवाई करें और सूचित करें।\n\nनाम / संपर्क: ______\n[स्थान और समय के साथ फोटो/वीडियो संलग्न करें]`;
+ return `To,\nThe Regional Officer / Municipal Commissioner,\n${S.city}\n\nSubject: Complaint regarding ${RTYPES[type][0]}\n\nI wish to report ${RTYPES[type][0]} at ${place} on ${now}. ${det}\nAir quality in ${S.city} is currently AQI ${S.aqi} (${BANDS[c.bi]?bandName(c.bi):""}). This affects residents including children and elderly people. Kindly take action and confirm.\n\nName / contact: ______\n[Attach a photo or video with location and time]`;
+}
+function schoolPolicy(){
+ return `AIR-QUALITY POLICY (suggested template, adapt with your school and a doctor)\n\nAQI up to 100: normal activities.\nAQI 101–200: no heavy or long outdoor exertion for students with asthma; shorten outdoor sports.\nAQI 201–300: PE, sports and assembly move indoors; outdoor break limited to 10 minutes; N95 offered for staff on duty at the gate.\nAQI 301–400: all outdoor activity stops; windows closed; purifiers or filtered rooms in use; parents of sensitive children informed.\nAQI above 400: consider remote learning or early closure; only essential staff on site.\n\nAQI is read each morning at 7:00 from the official monitor nearest to the school and posted at the gate and in the parents' group.\nBus and drop-off: engines off while waiting; encourage carpools and walking buses on low-AQI days.`;
+}
+function parentMsg(){const c=ctx();const act=["Normal day.","Sensitive children should take it easy outdoors.","Keep outdoor play short and light today.","Outdoor activity is cancelled; indoor PE only. Please send an N95 for children who must walk.","No outdoor activity today. Please keep children indoors after school.","Severe air today. Outdoor activity stopped; please keep children home if they have breathing problems."][c.bi];
+ return `Air alert for ${S.city}: AQI ${S.aqi} (${bandName(c.bi)}) today. ${act} Tips: windows closed, purifier on if you have one, wet-mop rather than sweep. Please share with other parents.`;}
+function renderCommunity(c){
+ const done=pledges.length;
+ $("#p-community").innerHTML=
+ `<div class="note tx">Air is shared. One household can cut its own dose, but streets and schools change everyone's.</div>
+  <div class="card"><h2 class="tx">Neighbourhood pledge board</h2>
+   ${PLEDGES.map((p,i)=>`<label class="chk"><input type="checkbox" data-p="${i}" ${pledges.includes(i)?"checked":""}><span class="tx">${esc(p)}</span></label>`).join("")}
+   <div style="margin:8px 0"><b>${done}/${PLEDGES.length}</b> <span class="small tx">pledges taken</span></div>
+   <div class="bar"><div class="tr"><div class="fl" style="width:${done/PLEDGES.length*100}%;background:#1f6f6b"></div></div></div>
+   ${ta("shareTxt",`I've taken ${done} clean-air pledges for ${S.city}. Today's AQI is ${S.aqi}. Join me and share the daily AQI in our building/school group.`)}
+   <div class="small tx">Pledges are stored on this device. A street-wide leaderboard needs a shared backend, which is a natural next step.</div></div>
+  <div class="card"><h2 class="tx">Report a pollution source</h2>
+   <div class="row"><div><label class="tx">What did you see?</label><select id="rType"><option value="waste">Burning of waste / leaves</option><option value="dust">Construction dust</option><option value="idle">Idling / smoky vehicles</option><option value="ind">Factory or brick-kiln smoke</option><option value="oth">Other</option></select></div>
+   <div><label class="tx">Draft language</label><select id="rLang"><option value="en">English</option><option value="hi">हिन्दी</option></select></div></div>
+   <label class="tx">Where (street / landmark)</label><input type="text" id="rPlace">
+   <label class="tx">Details (optional)</label><input type="text" id="rDet">
+   <div id="rOut" style="margin-top:10px"></div>
+   <div class="small tx">Send it to your state or city pollution control board, your municipal helpline or complaint app, or the CPCB SAMEER app (India). Attach a time-stamped photo.</div></div>
+  <div class="card"><h2 class="tx">Clean-air rooms near you</h2>
+   <div class="small tx">Add places where vulnerable neighbours can spend smoggy days: a library, clinic, community hall or mall with filtered or air-conditioned space.</div>
+   <div class="row" style="margin-top:6px"><input type="text" id="rmName" placeholder="Place name" style="flex:2"><select id="rmType" style="flex:1"><option>Library</option><option>Clinic</option><option>Community hall</option><option>Mall / cinema</option><option>Other</option></select></div>
+   <input type="text" id="rmNote" placeholder="Hours, purifier or AC, who can come" style="margin-top:6px"><div style="margin-top:6px"><button class="pri" id="rmAdd">+</button></div>
+   <div id="rmList"></div></div>
+  <div class="card"><h2 class="tx">School and RWA toolkit</h2>
+   <b class="tx">AQI policy</b>${ta("polTxt",schoolPolicy())}
+   <b class="tx">Parent alert for today</b>${ta("parTxt",parentMsg())}</div>`;
+ const upRep=()=>{$("#rOut").innerHTML=ta("repTxt",reportText());};upRep();
+ ["#rType","#rLang","#rPlace","#rDet"].forEach(s=>$(s).addEventListener("input",upRep));
+ $$("[data-p]").forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.p;pledges=cb.checked?[...new Set([...pledges,i])]:pledges.filter(x=>x!==i);sv("ss_pledges",pledges);renderCommunity(ctx());xlate();});
+ const rl=()=>{$("#rmList").innerHTML=rooms.map((r,i)=>`<div class="room"><div><b>${esc(r.n)}</b> · ${esc(r.t)}<div class="small">${esc(r.o)}</div></div><button class="sec" data-rm="${i}">✕</button></div>`).join("");$$("[data-rm]").forEach(b=>b.onclick=()=>{rooms.splice(+b.dataset.rm,1);sv("ss_rooms",rooms);rl();});};rl();
+ $("#rmAdd").onclick=()=>{const n=$("#rmName").value.trim();if(!n)return;rooms.push({n,t:$("#rmType").value,o:$("#rmNote").value.trim()});sv("ss_rooms",rooms);$("#rmName").value=$("#rmNote").value="";rl();};
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-copy]");if(!b)return;
+ const ta_=document.getElementById(b.dataset.copy);ta_.select();
+ try{await navigator.clipboard.writeText(ta_.value);b.textContent="✔";}catch(err){try{document.execCommand("copy");b.textContent="✔";}catch(e2){b.textContent="Ctrl+C";}}
+ setTimeout(()=>b.textContent="Copy",1500);
+});
+
+/* ---------- hero / render ---------- */
+function renderHero(c){
+ const h=$("#hero");h.style.background=c.b.c;
+ const src=(LIVE&&!S.manual)?"LIVE":(S.manual?"MANUAL":"EST.");
+ h.innerHTML=`<div class="big">${S.aqi}</div><div><div class="lab">${esc(bandName(c.bi))}<span class="badge">${src}</span></div><small>AQI · ${esc(S.city)}${S.country?", "+esc(S.country):""} · PM2.5 ≈ ${Math.round(c.C)} µg/m³${LIVE&&!S.manual&&LIVE.pm10!=null?" · PM10 ≈ "+Math.round(LIVE.pm10):""}</small></div>`;
+ document.documentElement.style.setProperty("--band",c.b.c);
+}
+function renderAll(){
+ const c=ctx();renderHero(c);renderToday(c);renderIndoor(c);renderSwaps(c);renderWhatIf(c);renderCommunity(c);
+ $("#aqiVal").textContent=S.aqi;$("#outVal").textContent=S.out+" h";renderLive();
+ if(typeof setGreeting==="function")setGreeting();
+ xlate();
+}
+
+/* ---------- form wiring ---------- */
+function fillForm(){["aqi","commute","km","days","out","cook","heat","pur"].forEach(k=>$("#"+k).value=S[k]);["kids","elderly","resp","preg","manual"].forEach(k=>$("#"+k).checked=!!S[k]);}
+function readForm(){["commute","cook","heat","pur"].forEach(k=>S[k]=$("#"+k).value);["aqi","km","days","out"].forEach(k=>S[k]=Math.max(0,+$("#"+k).value||0));["kids","elderly","resp","preg","manual"].forEach(k=>S[k]=$("#"+k).checked);S.days=Math.min(7,S.days);}
+$("#profile").addEventListener("input",e=>{
+ if(e.target.id==="cq")return;
+ if(e.target.id==="aqi"){$("#manual").checked=true;}
+ readForm();save();wInit=false;renderAll();});
+$("#profile").addEventListener("change",e=>{
+ if(e.target.id==="manual"&&!e.target.checked&&LIVE){S.aqi=LIVE.aqi;$("#aqi").value=S.aqi;}
+ if(e.target.id==="cq")return;
+ readForm();save();wInit=false;renderAll();});
+$("#cityForm").addEventListener("submit",e=>{e.preventDefault();searchCity($("#cq").value);});
+$("#locBtn").addEventListener("click",()=>{
+ if(!navigator.geolocation){$("#cres").innerHTML=`<div class="small">Location isn't available here. Type your city instead.</div>`;return;}
+ navigator.geolocation.getCurrentPosition(p=>pickCity("My location","",+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)),()=>{$("#cres").innerHTML=`<div class="small">Location permission denied or unavailable. Type your city instead.</div>`;},{timeout:8000});
+});
+
+/* ---------- tabs ---------- */
+function go(x){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===x));$$(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+x));}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.t);});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(a){e.preventDefault();go(a.dataset.go);}});
+
+/* ---------- AI translation of detail text ---------- */
+let sample=null,aiXl=false;const XC=ld("ss_xc",{});let xBusy=false;
+function xlate(){
+ const els=$$(".tx");
+ $("#xlBar").style.display=(LANG!=="en"&&sample)?"block":"none";
+ const need=new Set();
+ els.forEach(el=>{const en=el.dataset.en||(el.dataset.en=el.textContent);
+  if(LANG==="en"){el.textContent=en;return;}
+  const k=LANG+"|"+en;if(XC[k])el.textContent=XC[k];else{el.textContent=en;need.add(en);}});
+ if(LANG!=="en"&&aiXl&&sample&&need.size&&!xBusy)runXl([...need]);
+}
+async function runXl(list){
+ xBusy=true;$("#xlMsg").textContent="…";
+ try{
+  for(let i=0;i<list.length;i+=30){
+   const chunk=list.slice(i,i+30);
+   const r=await sample(`Translate each English string in this JSON array into ${LANGS[LANG][2]}. Keep numbers, units, AQI, PM2.5, N95, HEPA, CO₂ and brand names unchanged. Use simple everyday wording a family would understand. Return ONLY a JSON array of strings, same length and order.\n\n${JSON.stringify(chunk)}`,{modelTier:"quick",cache:true});
+   const a=r.text.indexOf("["),b=r.text.lastIndexOf("]");const arr=JSON.parse(r.text.slice(a,b+1));
+   if(Array.isArray(arr)&&arr.length===chunk.length)chunk.forEach((en,j)=>{XC[LANG+"|"+en]=String(arr[j]);});
+  }
+  sv("ss_xc",XC);$("#xlMsg").textContent="✔";
+ }catch(e){$("#xlMsg").textContent=(e&&e.code==="not_granted")?"AI not permitted.":"AI translation unavailable.";aiXl=false;}
+ xBusy=false;xlate();
+}
+$("#xlBtn").addEventListener("click",()=>{aiXl=true;xlate();});
+
+/* ---------- AI chat + voice ---------- */
+let history=[],busy=false;
+const KB=[
+ [/mask|n95|ffp2|respirator/,"**Masks:** wear a well-fitted N95/FFP2/KN95 outdoors on Poor-or-worse days. It must seal around nose and cheeks (beards break the seal). Cloth and loose surgical masks block little fine smoke. For kids, use a child-size mask that fits; if none fits, keep them indoors."],
+ [/diy|corsi|box fan|cheap|budget|afford/,"**DIY purifier:** tape four MERV-13 (or better) filters into a cube around a box fan, with a cardboard top. Run it in the bedroom on medium. It costs a fraction of a branded purifier and works comparably well on particles."],
+ [/purifier|hepa/,"**Purifier:** pick true HEPA with a CADR of about two-thirds of the room's floor area in sq ft. Start in the bedroom, doors and windows shut, run continuously on low, replace filters on schedule. Avoid ozone/ionizer models."],
+ [/plant/,"**Plants:** they don't clean room air meaningfully. A purifier does hundreds of times more."],
+ [/cook|kitchen|chulha|stove/,"**Cooking:** use the chimney/exhaust fan during and 10 minutes after cooking, and avoid very high-heat frying on smog days. If you cook on wood or dung, moving to LPG or induction is the biggest single change."],
+ [/school|child|kid|baby|toddler/,"**Children:** on Poor-or-worse days keep outdoor play and PE indoors, avoid busy roads, and watch for cough, wheeze or tight chest. Ask the school for an AQI policy (see the Community tab)."],
+ [/walk|run|jog|exercise|workout|yoga|gym|cycle/,"**Exercise:** above about 200 AQI, move workouts indoors. Hard breathing multiplies the dose. If you must go out, choose the cleanest hour in the forecast, a park away from traffic, and low intensity."],
+ [/window|vent|air out|open/,"**Ventilation:** on Poor-or-worse days keep windows shut. When AQI is Moderate or better, air out for 10–15 minutes around 1–4 pm."],
+ [/incense|agarbatti|candle|coil|burn|bonfire|leaf|firecracker|cracker/,"**Burning:** avoid incense, coils, candles, bonfires and firecrackers. They produce a lot of fine smoke per minute and are among the easiest sources to remove."],
+ [/car|drive|commute|metro|bus|bike|scooter|two-wheeler/,"**Commute:** in a car use recirculate mode and a fresh cabin filter. On two-wheelers or walking, an N95 is the most useful step. Where possible switch some days to metro or bus."],
+ [/heat|warm|cold|blanket|heater/,"**Staying warm:** use layers, blankets and electric heaters rather than burning wood, coal or rubbish."]];
+function localAnswer(q){const hit=KB.filter(k=>k[0].test(q.toLowerCase())).slice(0,2).map(k=>k[1]);const c=ctx();
+ if(hit.length)return hit.join("\n\n");
+ return `Today's AQI in ${S.city} is **${S.aqi} (${bandName(c.bi)})**. A good default: ${c.ei>=3?"stay mostly indoors, shut windows, run a purifier, and wear an N95 for essential trips":c.ei===2?"keep outdoor time short and light, especially for sensitive family members":"carry on as usual and keep good indoor habits"}. Ask about masks, purifiers, cooking, kids, commuting or exercise for specifics.`;}
+function md(s){const lines=esc(s).split("\n");let out="",ul=false;
+ for(let l of lines){l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");const m=l.match(/^\s*[-*•]\s+(.*)/);
+  if(m){if(!ul){out+="<ul>";ul=true;}out+=`<li>${m[1]}</li>`;}else{if(ul){out+="</ul>";ul=false;}out+=l.trim()?`<div>${l}</div>`:`<div style="height:6px"></div>`;}}
+ return out+(ul?"</ul>":"");}
+let spTok=0,speaking=false;
+function speak(text,cb){const my=++spTok;speaking=true;const done=()=>{if(my===spTok){speaking=false;if(cb)cb();}};
+ try{if(!window.speechSynthesis){done();return;}speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/\*\*/g,"").replace(/^\s*[-*•]\s+/gm,"").replace(/[#_`]/g,""));
+  u.lang=LANGS[LANG][1];u.onend=done;u.onerror=done;speechSynthesis.speak(u);}catch(e){done();}}
+function stopSpeaking(){spTok++;speaking=false;try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}}
+
+/* ---- hands-free voice assistant ---- */
+let vaOn=false,silentRounds=0;
+function setVA(state){const b=$("#vaBtn");b.className="orb"+(state?" "+state:"");
+ $("#vaStat").textContent=state==="listen"?t("va_listen"):state==="think"?t("va_think"):state==="speak"?t("va_speak"):t("va_idle");}
+function bestTimeLine(){
+ if(!LIVE||!LIVE.hrs.length)return"";
+ const H=LIVE.hrs,d=H[0].t.slice(0,10),day=H.filter(x=>x.t.slice(0,10)===d&&+x.t.slice(11,13)>=7&&+x.t.slice(11,13)<=19);
+ const pool=day.length?day:H.filter(x=>+x.t.slice(11,13)>=7&&+x.t.slice(11,13)<=19);if(!pool.length)return"";
+ const b=pool.reduce((a,x)=>x.aqi<a.aqi?x:a);return `${t("best")}: ${hr12(+b.t.slice(11,13))}, AQI ${b.aqi}.`;}
+function intent(q){ // instant answers from live data, no AI needed
+ const s=q.toLowerCase(),c=ctx();
+ const head=t("va_aqi",{city:S.city,n:S.aqi,band:bandName(c.bi)});
+ if(/best time|when.*(go|out|walk|run)|कब.*(बाहर|जा)|सबसे अच्छा समय|सर्वोत्तम वेळ/.test(s))return bestTimeLine()?head+" "+bestTimeLine():head+" "+t("h"+c.ei);
+ if(/(why|क्यों).*(bad|high|smog|air|pollut|खराब|हवा|प्रदूषण)|atmosphere|inversion|mixing height|weather|wind|मौसम/.test(s)&&atmosSentence())return head+" "+atmosSentence();
+ if(/\baqi\b|air quality|pollution|smog|हवा|प्रदूषण|एक्यूआई|एक्यू/.test(s)&&!/mask|purifier|child|kid|school|cook|window|plant/.test(s))return head+" "+t("h"+c.ei);
+ if(/today|plan|what should|आज|योजना|आजचा/.test(s)&&!/mask|purifier/.test(s))return head+" "+t("h"+c.ei);
+ return null;}
+function startVA(){vaOn=true;silentRounds=0;setVA("listen");startListening();}
+function stopVA(){vaOn=false;stopSpeaking();try{dict?dict.stop():rec&&rec.stop();}catch(e){}micState(false);viaVoice=false;setVA("");}
+$("#vaBtn").addEventListener("click",()=>{
+ if(!vaOn){if(!SR&&!dict){$("#voiceMsg").textContent="Voice isn't supported in this browser. Try Chrome or Edge.";return;}startVA();return;}
+ if(speaking){stopSpeaking();setVA("listen");silentRounds=0;startListening();return;} // tap while speaking = interrupt and talk
+ stopVA();});                                  // tap while listening or thinking = turn off
+function addMsg(role,text){const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a");d.innerHTML=md(text);$("#msgs").appendChild(d);$("#msgs").scrollTop=1e9;return d;}
+function addSpk(el,text){if(!window.speechSynthesis)return;const b=document.createElement("button");b.className="spk";b.type="button";b.textContent="🔊";b.onclick=()=>speak(text);el.appendChild(b);}
+function systemCtx(voice){const c=ctx(),h=[];if(S.kids)h.push("children under 12");if(S.elderly)h.push("adults 65+");if(S.resp)h.push("someone with asthma/COPD/heart condition");if(S.preg)h.push("a pregnancy");
+ const fc=LIVE&&LIVE.hrs.length?` Next-48h AQI forecast (hourly, local time): ${LIVE.hrs.filter((x,i)=>i%3===0).map(x=>x.t.slice(5,10)+" "+x.t.slice(11,13)+"h="+x.aqi).join(", ")}.`:"";
+ return `You are Saaf Hawa, a practical urban air-quality assistant for families in cities with severe winter smog (especially India). Household profile: city ${S.city}${S.country?", "+S.country:""}; current AQI ${S.aqi} (${bandName(c.bi)}, ≈${Math.round(c.C)} µg/m³ PM2.5)${LIVE&&!S.manual?" (live estimate)":" (manually set)"}.${fc}${atmosSentence()?" Atmosphere now: "+atmosSentence():""} You have a tool, get_air_and_atmosphere, that fetches live data for any other city: use it for comparisons or other places, and explain weather causes (mixing height, wind, temperature inversion) in plain words. Sensitive members: ${h.join(", ")||"none stated"}; commute: ${t(S.commute)}, ${S.km} km one-way, ${S.days} days/week; outdoors about ${S.out} h/day; cooking: ${S.cook}; heating: ${S.heat}; purifier: ${S.pur}.
+Rules: give concrete, low-cost, locally appropriate actions. For each recommendation say briefly WHY it works (cause → effect) and roughly how much it helps (High/Medium/Low, or an approximate % only if well established, e.g. fitted N95 about 70% in real-world use). When forecast data exists, name the best hour to go out. Be honest about uncertainty and myths (houseplants, ozone/ionizer devices, cloth masks). Never diagnose; for chest pain, breathlessness or worsening symptoms advise seeing a doctor. Keep answers under 180 words, short bullets, **bold** sparingly. Reply in ${LANGS[LANG][2]} unless the user writes in another language, in which case use theirs.${voice?" This reply will be SPOKEN ALOUD: at most 60 words, plain sentences, no markdown, no bullets, no emojis, and say numbers the way a person would speak them.":""}`;}
+/* the AI can look up live air + atmosphere for ANY city by itself */
+const AI_TOOLS=[{
+ name:"get_air_and_atmosphere",
+ description:"Get live air quality (AQI on the Indian CPCB scale, PM2.5, PM10), a 48-hour AQI forecast and the current atmosphere (temperature, humidity, wind, mixing height, dispersion verdict) for any city in the world. Call it whenever the user asks about a city other than their own, wants a comparison, or asks why the air is bad.",
+ inputSchema:{type:"object",properties:{city:{type:"string",description:"City name, e.g. Pune"}},required:["city"]},
+ async execute({city}){
+  const g=((await jget(GEO+encodeURIComponent(city))).results||[])[0];
+  if(!g)throw new Error("city not found");
+  const a=await loadAir(g.latitude,g.longitude);
+  return{city:g.name,country:g.country,aqi:a.aqi,band:ENG_BANDS[bandIdx(a.aqi)],pm25:Math.round(a.pm25),pm10:Math.round(a.pm10),
+   atmosphere:a.wx,forecast_every_3h:a.hrs.filter((x,i)=>i%3===0).slice(0,16).map(x=>x.t.slice(5,16).replace("T"," ")+" AQI "+x.aqi)};
+ }}];
+function setGreeting(){
+ if(history.length||!greetEl)return;const c=ctx();
+ let g=`${t("va_aqi",{city:S.city,n:S.aqi,band:bandName(c.bi)})} ${t("h"+c.ei)}`;
+ const a=atmosSentence();if(a&&LANG==="en")g+="\n\n"+a;
+ g+=LANG==="en"?"\n\nAsk me anything about the air, or tap the mic and just talk.":"";
+ greetEl.innerHTML=md(g);
+}
+async function ask(q){
+ if(busy||!q.trim())return;busy=true;$("#sendBtn").disabled=true;
+ addMsg("user",q);history.push({role:"user",content:q});
+ const el=addMsg("assistant","…");let ans;
+ if(vaOn)setVA("think");
+ const quick=vaOn?intent(q):null;
+ if(quick){ans=quick;el.innerHTML=md(ans);}
+ else try{
+  if(!sample)throw{code:"none"};
+  const msgs=history.map(m=>({...m}));msgs[0].content=systemCtx(vaOn)+"\n\nConversation:\n\n"+msgs[0].content;
+  const r=await sample(msgs,{cache:false,modelTier:"quick",tools:AI_TOOLS,onText:({text})=>{el.innerHTML=md(text);$("#msgs").scrollTop=1e9;}});
+  ans=r.text;el.innerHTML=md(ans);
+ }catch(err){ans=localAnswer(q);el.innerHTML=md(ans);}
+ history.push({role:"assistant",content:ans});busy=false;$("#sendBtn").disabled=false;
+ if(vaOn){setVA("speak");speak(ans,()=>{if(vaOn){setVA("listen");startListening();}});}
+ else{addSpk(el,ans);if($("#readAloud").checked)speak(ans);}
+}
+$("#sendForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#q").value;$("#q").value="";ask(v);});
+function buildChips(){const C=["Why is the air so bad today?","What's the best time to go out?","Compare my city with Mumbai","Can my child play outside today?","Is a cloth mask enough?"];
+ $("#chips").innerHTML=C.map(x=>`<button type="button">${esc(x)}</button>`).join("");}
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent);});
+
+/* voice input: claude dictation if present, else the browser's speech recognition */
+let dict=null,rec=null,listening=false,vBase="",viaVoice=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function micState(on){listening=on;$("#mic").classList.toggle("on",on);}
+function micDone(){
+ micState(false);
+ const v=$("#q").value.trim();
+ if(viaVoice&&v){$("#q").value="";viaVoice=false;silentRounds=0;ask(v);return;}
+ viaVoice=false;
+ if(vaOn&&!busy){ // heard nothing: retry once or twice, then switch off politely
+  if(++silentRounds<3){setTimeout(()=>{if(vaOn&&!busy){setVA("listen");startListening();}},400);}
+  else{stopVA();$("#voiceMsg").textContent="I didn't hear anything, so I stopped listening. Tap the mic to start again.";}
+ }
+}
+function startListening(){
+ const vm=$("#voiceMsg");vm.textContent="";
+ vBase="";$("#q").value="";viaVoice=true;
+ const fail=m=>{micState(false);viaVoice=false;vm.textContent=m;if(vaOn)stopVA();};
+ if(dict){dict.start().catch(e=>fail((e&&e.code==="not_granted")?"Microphone not allowed. You can type instead.":"Voice input unavailable. You can type instead."));return;}
+ if(SR){try{rec=new SR();rec.lang=LANGS[LANG][1];rec.interimResults=true;rec.continuous=false;
+  rec.onresult=ev=>{let s="";for(const r of ev.results)s+=r[0].transcript;$("#q").value=s;};
+  rec.onerror=ev=>{if(ev.error==="no-speech"||ev.error==="aborted")return;fail("Voice error: "+ev.error+". You can type instead.");};
+  rec.onend=micDone;rec.start();micState(true);}catch(e){fail("Voice input unavailable.");}return;}
+ fail("Voice input isn't supported in this browser. Try Chrome or Edge.");
+}
+$("#mic").addEventListener("click",()=>{
+ if(listening){try{dict?dict.stop():rec&&rec.stop();}catch(e){}return;}
+ startListening();
+});
+async function backendSample(input,opts){
+ opts=opts||{};
+ const messages=typeof input==="string"?[{role:"user",content:input}]:input;
+ const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages,tools:!!opts.tools})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw{code:r.status===429?"rate_limited":"error",message:j.error||"AI error"};
+ if(opts.onText)opts.onText({text:j.text,delta:j.text});
+ return{text:j.text,truncated:false};
+}
+async function initCaps(){
+ if(!hasClaude){
+  try{const r=await fetch("/api/chat");const j=await r.json();if(j&&j.ai)sample=backendSample;}catch(e){}
+  $("#aiNote").textContent=sample?"Ask anything about the air, by typing or by voice. I can also look up live air and weather for any other city.":"AI backend not connected, so I'm answering from built-in guidance. Everything else works.";
+  xlate();return;
+ }
+ try{sample=await claude.use("sample");}catch(e){sample=null;}
+ $("#aiNote").textContent=sample?"Ask anything about smog, masks, purifiers, schools or routines, by typing or by voice. Answers use your profile and the live forecast.":"AI chat isn't enabled in this view, so I'm answering from built-in guidance.";
+ try{dict=await claude.use("dictation");if(dict){dict.onPartial(({text})=>{$("#q").value=(vBase+" "+text).trim();});dict.onFinal(({text})=>{vBase=(vBase+" "+text).trim();$("#q").value=vBase;});dict.onState(({state})=>{if(state==="listening")micState(true);else if(state==="idle")micDone();});}}catch(e){dict=null;}
+ xlate();
+}
+
+/* ---------- init ---------- */
+$("#lang").innerHTML=Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k][0]}</option>`).join("");$("#lang").value=LANG;
+$("#lang").addEventListener("change",e=>{LANG=e.target.value;save();applyStatic();buildChips();renderAll();setVA(vaOn?"listen":"");});
+if(!SR&&!hasClaude)$("#mic").style.display="none";
+applyStatic();buildPresets();buildChips();fillForm();
+var greetEl=addMsg("assistant","…");
+renderAll();
+setVA("");
+initCaps();
+fetchLive();
+setInterval(()=>{if(S.lat!=null&&!document.hidden)fetchLive();},15*60*1000);
+</script>
+</body>
+</html>
