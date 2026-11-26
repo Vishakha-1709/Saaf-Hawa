@@ -339,8 +339,8 @@ async function fetchLive(){
  }
  save();renderLive();renderAll();
 }
-function atmosSentence(){
- const w=LIVE&&LIVE.wx;if(!w||!w.verdict)return"";
+function atmosSentence(w0){
+ const w=w0||(LIVE&&LIVE.wx);if(!w||!w.verdict)return"";
  const m=Math.round(w.blh),wd=Math.round(w.wind),tp=Math.round(w.temp);
  if(w.verdict==="trapped")return `Right now the air is not mixing: the mixing layer is only about ${m} m deep and the wind is about ${wd} km/h, at ${tp}°C. Smoke and exhaust stay trapped near the ground, like a lid on a pot, so pollution builds up.`;
  if(w.verdict==="fair")return `Mixing is limited: the mixing layer is about ${m} m deep with wind around ${wd} km/h (${tp}°C). Pollution disperses slowly, so local sources still matter.`;
@@ -585,9 +585,23 @@ $("#profile").addEventListener("change",e=>{
  if(e.target.id==="cq")return;
  readForm();save();wInit=false;renderAll();});
 $("#cityForm").addEventListener("submit",e=>{e.preventDefault();searchCity($("#cq").value);});
+async function nameFor(lat,lon){
+ try{const j=await jget(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+  return{name:j.city||j.locality||j.principalSubdivision||"My location",country:j.countryName||""};}catch(e){return{name:"My location",country:""};}
+}
 $("#locBtn").addEventListener("click",()=>{
- if(!navigator.geolocation){$("#cres").innerHTML=`<div class="small">Location isn't available here. Type your city instead.</div>`;return;}
- navigator.geolocation.getCurrentPosition(p=>pickCity("My location","",+p.coords.latitude.toFixed(3),+p.coords.longitude.toFixed(3)),()=>{$("#cres").innerHTML=`<div class="small">Location permission denied or unavailable. Type your city instead.</div>`;},{timeout:8000});
+ const box=$("#cres");
+ if(!navigator.geolocation){box.innerHTML=`<div class="small">Location isn't available in this browser. Type your city instead.</div>`;return;}
+ box.innerHTML=`<div class="small">Asking your browser for your location… click <b>Allow</b> if it asks.</div>`;
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3),n=await nameFor(lat,lon);
+  pickCity(n.name,n.country,lat,lon);
+  if(p.coords.accuracy>5000)box.innerHTML=`<div class="small">Your device only gave an approximate location (about ${Math.round(p.coords.accuracy/1000)} km), so it may be a nearby city. If it is wrong, type your city in the box above.</div>`;
+ },err=>{
+  box.innerHTML=err&&err.code===1
+   ?`<div class="small">Location is blocked. Click the lock icon left of the address bar, set <b>Location</b> to <b>Allow</b>, reload, and try again. Or type your city above.</div>`
+   :`<div class="small">Couldn't get your location (${esc((err&&err.message)||"unavailable")}). Type your city above instead.</div>`;
+ },{timeout:12000,enableHighAccuracy:true,maximumAge:60000});
 });
 
 /* ---------- tabs ---------- */
@@ -697,19 +711,50 @@ function setGreeting(){
  g+=LANG==="en"?"\n\nAsk me anything about the air, or tap the mic and just talk.":"";
  greetEl.innerHTML=md(g);
 }
+/* ---- cities named inside a question: look them up live instead of assuming the sidebar city ---- */
+const CITY_STOP=new Set("my,our,the,this,that,today,tomorrow,tonight,now,general,bad,kids,children,child,winter,morning,evening,night,india,home,school,car,a,an,it,me,us,here,there,city,town,area,place,outside,indoors,mask,masks,quality,air,aqi,pollution,smog,weather,good,worse,worst,best".split(","));
+const normC=s=>String(s).toLowerCase().replace(/[^a-zÀ-ɏ ]/g,"").trim();
+function cityCandidates(q){
+ const out=[],add=c=>{c=c.replace(/[.'-]+$/,"").trim();if(c.length>=3&&!CITY_STOP.has(c.toLowerCase())&&!out.some(x=>x.toLowerCase()===c.toLowerCase()))out.push(c);};
+ const re=/\b(?:in|of|for|at|near|around|with|and|vs\.?|versus|than|to)\s+([A-Za-zÀ-ɏ][A-Za-zÀ-ɏ.'-]*(?:\s+[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ.'-]*){0,2})/gi;
+ let m;while((m=re.exec(q))&&out.length<3){let w=m[1].split(/\s+/);const cut=w.findIndex(x=>/^(today|tomorrow|now|right|please|and|with|vs|versus|than|to|this|is|are|how|what|compared|as|then|currently|bad|good)$/i.test(x));if(cut>=0)w=w.slice(0,cut);add(w.join(" "));}
+ const m2=q.match(/\b([A-Za-zÀ-ɏ]{3,}(?:\s+[A-Za-zÀ-ɏ]{3,})?)\s+(?:air|aqi|pollution|smog|weather)\b/i);
+ if(m2){const parts=m2[1].split(/\s+/);add(parts[parts.length-1]);if(parts.length>1)add(parts.join(" "));}
+ return out.slice(0,3);
+}
+async function lookupCities(q){
+ const res=[];
+ for(const c of cityCandidates(q)){
+  try{
+   const g=((await jget(GEO+encodeURIComponent(c))).results||[])[0];if(!g)continue;
+   const a=normC(c),b=normC(g.name);
+   if(!(a===b||a.startsWith(b)||b.startsWith(a)))continue;       // the search hit must really match the word
+   if(normC(S.city)===b)continue;                                 // already the sidebar city
+   if(res.some(r=>normC(r.g.name)===b))continue;
+   res.push({g,a:await loadAir(g.latitude,g.longitude)});
+  }catch(e){}
+  if(res.length>=2)break;
+ }
+ return res;
+}
+const cityText=l=>`${l.g.name}${l.g.country?", "+l.g.country:""}: AQI ${l.a.aqi} (${ENG_BANDS[bandIdx(l.a.aqi)]}), PM2.5 ${Math.round(l.a.pm25)} µg/m³, PM10 ${Math.round(l.a.pm10)}. ${atmosSentence(l.a.wx)} Next hours AQI: ${l.a.hrs.filter((x,i)=>i%6===0).slice(0,6).map(x=>x.t.slice(11,13)+"h="+x.aqi).join(", ")}.`;
+const cityHuman=l=>`**${l.g.name}${l.g.country?", "+l.g.country:""}**: AQI **${l.a.aqi}** (${ENG_BANDS[bandIdx(l.a.aqi)]}). PM2.5 ≈ ${Math.round(l.a.pm25)}, PM10 ≈ ${Math.round(l.a.pm10)} µg/m³.${atmosSentence(l.a.wx)?"\n"+atmosSentence(l.a.wx):""}`;
 async function ask(q){
  if(busy||!q.trim())return;busy=true;$("#sendBtn").disabled=true;
- addMsg("user",q);history.push({role:"user",content:q});
+ addMsg("user",q);
  const el=addMsg("assistant","…");let ans;
  if(vaOn)setVA("think");
- const quick=vaOn?intent(q):null;
+ const lookups=await lookupCities(q);
+ history.push({role:"user",content:q+(lookups.length?"\n\n[Live data just fetched for the city or cities the user named. Answer about THESE cities and use these exact numbers: "+lookups.map(cityText).join(" | ")+"]":"")});
+ const quick=(vaOn&&!lookups.length)?intent(q):null;
  if(quick){ans=quick;el.innerHTML=md(ans);}
  else try{
   if(!sample)throw{code:"none"};
   const msgs=history.map(m=>({...m}));msgs[0].content=systemCtx(vaOn)+"\n\nConversation:\n\n"+msgs[0].content;
   const r=await sample(msgs,{cache:false,modelTier:"quick",tools:AI_TOOLS,onText:({text})=>{el.innerHTML=md(text);$("#msgs").scrollTop=1e9;}});
   ans=r.text;el.innerHTML=md(ans);
- }catch(err){ans=localAnswer(q);el.innerHTML=md(ans);}
+ }catch(err){ans=lookups.length?lookups.map(cityHuman).join("\n\n"):localAnswer(q);el.innerHTML=md(ans)+((err&&err.code==="error"&&err.message)?`<div class="small" style="color:#b3261e;margin-top:6px">AI error: ${esc(err.message)}</div>`:"");}
+ lookups.forEach(l=>{const b=document.createElement("button");b.type="button";b.className="sec";b.style.margin="8px 6px 0 0";b.textContent="📍 Set "+l.g.name+" as my city";b.onclick=()=>pickCity(l.g.name,l.g.country||"",l.g.latitude,l.g.longitude);el.appendChild(b);});
  history.push({role:"assistant",content:ans});busy=false;$("#sendBtn").disabled=false;
  if(vaOn){setVA("speak");speak(ans,()=>{if(vaOn){setVA("listen");startListening();}});}
  else{addSpk(el,ans);if($("#readAloud").checked)speak(ans);}
@@ -753,7 +798,7 @@ async function backendSample(input,opts){
  const messages=typeof input==="string"?[{role:"user",content:input}]:input;
  const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages,tools:!!opts.tools})});
  const j=await r.json().catch(()=>({}));
- if(!r.ok)throw{code:r.status===429?"rate_limited":"error",message:j.error||"AI error"};
+ if(!r.ok)throw{code:r.status===429?"rate_limited":"error",message:(j.detail||j.error||"AI error")};
  if(opts.onText)opts.onText({text:j.text,delta:j.text});
  return{text:j.text,truncated:false};
 }

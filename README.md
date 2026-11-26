@@ -1,26 +1,29 @@
-# Saaf Hawa: deploy on Vercel
+# Saaf Hawa
 
-Files:
-- `index.html`  the whole app (static)
-- `api/chat.js` serverless backend that calls Claude (key stays on the server)
-- `package.json`
+Live air quality + atmosphere assistant you can talk to. Files:
+- `index.html`: the whole app
+- `api/chat.js`: backend that calls an AI (Groq or Gemini are free; Claude optional)
+- `dev-server.js`: tiny local server for testing (not used on Vercel)
 
-## Deploy (about 5 minutes)
-1. Get an API key: console.anthropic.com -> API keys -> Create key. Set a monthly spend limit there.
-2. Put these files in a GitHub repo (or use the Vercel CLI: `npm i -g vercel`, then run `vercel` inside this folder).
-3. On vercel.com: Add New -> Project -> import the repo -> Deploy.
-4. Project -> Settings -> Environment Variables: add `ANTHROPIC_API_KEY` = your key (optional: `ANTHROPIC_MODEL` = `claude-sonnet-5-5` for smarter, slower, pricier answers; default is `claude-haiku-5-5`).
-5. Deployments -> Redeploy (env vars only apply to new deployments).
-6. Open your site. On the "Talk to the air" tab you should read: "I can also look up live air and weather for any other city."
+## Test locally in VS Code (free)
+1. Install Node.js LTS (nodejs.org). Needs Node 20.6 or newer.
+2. Get a FREE key: Groq (console.groq.com -> API Keys) or Google Gemini (aistudio.google.com -> Get API key).
+3. Copy `.env.example` to a new file named `.env` and paste the key after the matching name, e.g. `GROQ_API_KEY=gsk_...`
+4. In the VS Code terminal: `npm run dev`
+5. Open http://localhost:3000 . Check http://localhost:3000/api/chat shows `{"ai":true,...}`.
 
-## Check it works
-- Open `https://YOUR-SITE.vercel.app/api/chat` in a browser. You should see `{"ai":true}`. `{"ai":false}` means the key is missing or the app wasn't redeployed.
-- Ask: "Compare my city with Mumbai." The assistant should quote live numbers.
+## Deploy on Vercel
+1. Push to GitHub (never commit `.env`; it is in .gitignore).
+2. vercel.com -> Add New -> Project -> import the repo -> Deploy.
+3. Project -> Settings -> Environment Variables: add the same key (e.g. `GROQ_API_KEY`). Redeploy.
 
-## Other cities and location
-- Type any city in the search box and pick it from the list.
-- "Use my location" needs HTTPS (Vercel gives you that) and the browser's permission. If blocked: lock icon in the address bar -> Site settings -> Location -> Allow.
-- Voice needs Chrome or Edge, HTTPS, and microphone permission.
+## Model names
+Free-model names change often. If you see "AI service error", set an override in `.env` / Vercel:
+- `GROQ_MODEL` (default openai/gpt-oss-120b)
+- `GEMINI_MODEL` (default gemini-flash-latest)
+Set `PROVIDER=groq|gemini|anthropic` if you add more than one key.
 
-## Before a public launch
-The rate limit in api/chat.js is per server instance and best-effort. For heavy public use add Vercel's WAF/rate limiting or Upstash Redis.
+## Notes
+- Location and microphone need https or localhost. Voice needs Chrome or Edge.
+- Free tiers have rate limits; when exceeded the page falls back to built-in tips.
+- The rate limit in api/chat.js is best-effort per server instance.
