@@ -23,10 +23,18 @@ test("bandIdx maps AQI to six bands", () => {
   assert.equal(A.BANDS.length, 6);
 });
 test("every band has chart and high-contrast colours", () => {
-  for (const b of A.BANDS) { assert.match(b.c, /^#[0-9a-f]{6}$/i); assert.match(b.hc, /^#[0-9a-f]{6}$/i); }
+  for (const b of A.BANDS) {
+    assert.match(b.c, /^#[0-9a-f]{6}$/i);
+    assert.match(b.hc, /^#[0-9a-f]{6}$/i);
+  }
 });
 test("hero colours give at least 4.5:1 contrast with white text", () => {
-  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const lum = (h) => {
+    const c = [1, 3, 5]
+      .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
   for (const b of A.BANDS) assert.ok(1.05 / (lum(b.hc) + 0.05) >= 4.5, b.hc + " is too light for white text");
 });
 test("ventilation verdicts", () => {
@@ -44,5 +52,5 @@ test("exposure drops with a mask, closed windows and a purifier", () => {
 test("city names normalise and produce candidates", () => {
   assert.equal(A.normC("  Vadodara! "), "vadodara");
   const c = A.cityCandidates("how is the air in Vadodara today?");
-  assert.ok(c.some(x => /vadodara/i.test(x)));
+  assert.ok(c.some((x) => /vadodara/i.test(x)));
 });
