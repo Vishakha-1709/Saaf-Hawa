@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saaf Hawa – Urban Air Quality Assistant</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i="skip"></a>
+<header>
+  <div>
+    <h1>🌫️ Saaf Hawa — Urban Air Quality Assistant</h1>
+    <p data-i="sub"></p>
+  </div>
+  <select id="lang" data-al="a_lang"></select>
+</header>
+
+<div class="wrap">
+  <aside>
+   <div class="card" id="profile">
+    <h2 data-i="sit"></h2>
+    <label for="cq" data-i="city"></label>
+    <form class="row" id="cityForm"><input type="text" id="cq" data-ph="city_ph" autocomplete="off" style="flex:3"><button class="pri" style="flex:1" data-i="find"></button></form>
+    <div class="res" id="cres"></div>
+    <div class="pre" id="presets"></div>
+    <div style="margin-top:8px"><button type="button" class="sec" id="locBtn" data-i="loc"></button></div>
+    <div id="cityNow" class="small" style="margin-top:8px"></div>
+    <div class="live" id="liveStatus" role="status"></div>
+
+    <label for="aqi"><span data-i="aqi_today"></span> <span id="aqiVal" style="float:right;color:var(--ink);font-weight:600"></span></label>
+    <input type="range" id="aqi" aria-describedby="aqiVal" min="0" max="500" step="1">
+    <label class="chk"><input type="checkbox" id="manual"> <span data-i="manual"></span></label>
+
+    <div class="lbl" id="whoL" data-i="who"></div>
+    <label class="chk"><input type="checkbox" id="kids"> <span data-i="kids"></span></label>
+    <label class="chk"><input type="checkbox" id="elderly"> <span data-i="elderly"></span></label>
+    <label class="chk"><input type="checkbox" id="resp"> <span data-i="resp"></span></label>
+    <label class="chk"><input type="checkbox" id="preg"> <span data-i="preg"></span></label>
+
+    <label for="commute" data-i="commute"></label>
+    <select id="commute">
+      <option value="car" data-i="car"></option><option value="carpool" data-i="carpool"></option><option value="two" data-i="two"></option>
+      <option value="bus" data-i="bus"></option><option value="metro" data-i="metro"></option><option value="walk" data-i="walk"></option><option value="wfh" data-i="wfh"></option>
+    </select>
+    <div class="row">
+      <div><label for="km" data-i="km"></label><input type="number" id="km" min="0" max="100"></div>
+      <div><label for="days" data-i="days"></label><input type="number" id="days" min="0" max="7"></div>
+    </div>
+
+    <label for="out"><span data-i="out"></span> <span id="outVal" style="float:right;color:var(--ink);font-weight:600"></span></label>
+    <input type="range" id="out" min="0" max="8" step="0.5">
+
+    <label for="cook" data-i="cook"></label>
+    <select id="cook"><option value="lpg" data-i="lpg"></option><option value="induction" data-i="induction"></option><option value="bio" data-i="bio"></option></select>
+    <label for="heat" data-i="heat"></label>
+    <select id="heat"><option value="layers" data-i="layers"></option><option value="burn" data-i="burn"></option></select>
+    <label for="pur" data-i="pur"></label>
+    <select id="pur"><option value="no" data-i="none"></option><option value="yes" data-i="yesp"></option></select>
+   </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <div class="hero" id="hero" role="status" aria-live="polite"></div>
+    <nav class="tabs" id="tabs" role="tablist" data-al="a_tabs">
+      <button type="button" role="tab" id="tab-ask" aria-controls="p-ask" aria-selected="true" tabindex="0" data-t="ask" class="on" data-i="tab_ask"></button>
+      <button type="button" role="tab" id="tab-today" aria-controls="p-today" aria-selected="false" tabindex="-1" data-t="today" data-i="tab_today"></button>
+      <button type="button" role="tab" id="tab-indoor" aria-controls="p-indoor" aria-selected="false" tabindex="-1" data-t="indoor" data-i="tab_indoor"></button>
+      <button type="button" role="tab" id="tab-swaps" aria-controls="p-swaps" aria-selected="false" tabindex="-1" data-t="swaps" data-i="tab_swaps"></button>
+      <button type="button" role="tab" id="tab-whatif" aria-controls="p-whatif" aria-selected="false" tabindex="-1" data-t="whatif" data-i="tab_whatif"></button>
+      <button type="button" role="tab" id="tab-community" aria-controls="p-community" aria-selected="false" tabindex="-1" data-t="community" data-i="tab_comm"></button>
+    </nav>
+    <div id="xlBar" class="note" style="display:none"><button class="sec" id="xlBtn" data-i="xl_btn"></button> <span class="small" id="xlMsg"></span></div>
+
+    <section class="panel" id="p-today" role="tabpanel" aria-labelledby="tab-today" tabindex="0"></section>
+    <section class="panel" id="p-indoor" role="tabpanel" aria-labelledby="tab-indoor" tabindex="0"></section>
+    <section class="panel" id="p-swaps" role="tabpanel" aria-labelledby="tab-swaps" tabindex="0"></section>
+    <section class="panel" id="p-whatif" role="tabpanel" aria-labelledby="tab-whatif" tabindex="0"></section>
+    <section class="panel" id="p-community" role="tabpanel" aria-labelledby="tab-community" tabindex="0"></section>
+    <section class="panel on" id="p-ask" role="tabpanel" aria-labelledby="tab-ask" tabindex="0">
+      <div class="card chat">
+        <div class="note" id="aiNote" style="margin-bottom:8px"></div>
+        <div class="msgs" id="msgs" role="log" aria-live="polite" data-al="a_chat"></div>
+        <div class="va"><button type="button" class="orb" id="vaBtn" data-al="a_va">🎙️</button><div><b data-i="va_title"></b><div class="small" id="vaStat"></div></div></div>
+        <div class="chips" id="chips" role="group" data-al="a_chips"></div>
+        <label class="chk" style="margin:0 0 6px"><input type="checkbox" id="readAloud"> <span data-i="aloud"></span></label>
+        <form class="send" id="sendForm"><button type="button" class="mic" id="mic" data-al="a_mic">🎤</button><input id="q" data-ph="ask_ph" data-al="a_q" autocomplete="off"><button class="pri" id="sendBtn" data-i="ask_btn"></button></form>
+        <div class="small" id="voiceMsg" style="margin-top:4px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer role="contentinfo" data-i="disc"></footer>
+
+<noscript>Saaf Hawa needs JavaScript to show live air quality.</noscript>
+<script src="lib/airquality.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
